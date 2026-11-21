@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/Çözüm Öğeleri/">
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="VetClinic.Core/VetClinic.Core.csproj" Id="9d2657bd-b3d8-4957-a198-4b0c058358b9" />
+  <Project Path="VetClinic.Infrastructure/VetClinic.Infrastructure.csproj" Id="7fe19476-e94c-4d52-b5f9-292a702512dc" />
+  <Project Path="VetClinic.MCP/VetClinic.MCP.csproj" Id="e3339520-e5c9-4d43-b511-433fe1c66406" />
+  <Project Path="VetClinic.Services/VetClinic.Services.csproj" Id="2c29a147-7548-4d3f-9e61-10cf43b31c81" />
+  <Project Path="VetClinic.Web/VetClinic.Web.csproj" Id="63afff0b-e7a0-43bb-afda-7570a9d0e261" />
+</Solution>

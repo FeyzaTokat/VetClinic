@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetClinic.Core.Entities;
 using VetClinic.Infrastructure.Data;
+using VetClinic.Core.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +35,9 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 })
 .AddEntityFrameworkStores<VetClinicDbContext>()
 .AddDefaultTokenProviders();
+
+// UnitOfWork ve Repository kayıtları
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 // MVC
 builder.Services.AddControllersWithViews();

@@ -8,12 +8,10 @@
 
   <ItemGroup>
     <Folder Include="Implementations\" />
-    <Folder Include="Interfaces\" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\VetClinic.Core\VetClinic.Core.csproj" />
-    <ProjectReference Include="..\VetClinic.Infrastructure\VetClinic.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using VetClinic.Core.Entities;
 using VetClinic.Infrastructure.Data;
 using VetClinic.Core.Interfaces;
+using VetClinic.Services.Interfaces;
+using VetClinic.Services.Implementations;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -41,6 +43,30 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 // MVC
 builder.Services.AddControllersWithViews();
+
+// Veritabanı ve UnitOfWork kayıtları
+builder.Services.AddDbContext<VetClinicDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+// İş mantığı katmanı (Service) kayıtları
+builder.Services.AddScoped<IClinicService, ClinicService>();
+builder.Services.AddScoped<IOwnerService, OwnerService>();
+
+// Entity ve Service sınıflarının isimleri çakıştığı için
+// VeterinarianService sınıfının tam ad alanı belirtilmiştir.
+builder.Services.AddScoped<
+    IVeterinarianService,
+    VetClinic.Services.Implementations.VeterinarianService>();
+
+builder.Services.AddScoped<IPetService, PetService>();
+builder.Services.AddScoped<IServiceService, ServiceService>();
+builder.Services.AddScoped<ISpecializationService, SpecializationService>();
+builder.Services.AddScoped<IWorkingHoursService, WorkingHoursService>();
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+builder.Services.AddScoped<IVaccineRecordService, VaccineRecordService>();
 
 var app = builder.Build();
 

@@ -16,6 +16,9 @@ builder.Services.AddDbContext<VetClinicDbContext>(options =>
 // Identity
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
+    // E-posta adresi benzersiz olmalı.
+    options.User.RequireUniqueEmail = true;
+
     if (builder.Environment.IsDevelopment())
     {
         // Geliştirme ortamı — "sau" şifresine izin ver
@@ -38,18 +41,20 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<VetClinicDbContext>()
 .AddDefaultTokenProviders();
 
+// Identity giriş ve erişim reddedildi yönlendirmeleri
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.LogoutPath = "/Account/Logout";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+});
+
+
 // UnitOfWork ve Repository kayıtları
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 // MVC
 builder.Services.AddControllersWithViews();
-
-// Veritabanı ve UnitOfWork kayıtları
-builder.Services.AddDbContext<VetClinicDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")));
-
-builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 // İş mantığı katmanı (Service) kayıtları
 builder.Services.AddScoped<IClinicService, ClinicService>();
@@ -84,6 +89,12 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Area route: Admin ve Veterinarian alanları
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");
+
+// Varsayılan MVC route
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");

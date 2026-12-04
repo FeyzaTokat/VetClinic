@@ -1,0 +1,43 @@
+﻿@model VetClinic.Core.Entities.Clinic
+
+@{
+    ViewData["Title"] = "Klinik Detayı";
+}
+
+<h2>Klinik Detayı</h2>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">Klinik Adı</dt>
+    <dd class="col-sm-9">@Model.Name</dd>
+
+    <dt class="col-sm-3">Adres</dt>
+    <dd class="col-sm-9">@Model.Address</dd>
+
+    <dt class="col-sm-3">Telefon</dt>
+    <dd class="col-sm-9">@Model.Phone</dd>
+
+    <dt class="col-sm-3">E-posta</dt>
+    <dd class="col-sm-9">@Model.Email</dd>
+
+    <dt class="col-sm-3">Açılış Saati</dt>
+    <dd class="col-sm-9">@Model.OpeningTime.ToString("HH:mm")</dd>
+
+    <dt class="col-sm-3">Kapanış Saati</dt>
+    <dd class="col-sm-9">@Model.ClosingTime.ToString("HH:mm")</dd>
+
+    <dt class="col-sm-3">Durum</dt>
+    <dd class="col-sm-9">
+        @if (Model.IsActive)
+        {
+            <span class="badge bg-success">Aktif</span>
+        }
+        else
+        {
+            <span class="badge bg-secondary">Pasif</span>
+        }
+    </dd>
+</dl>
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Düzenle</a>
+<a asp-action="Index" class="btn btn-secondary">Geri Dön</a>

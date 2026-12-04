@@ -1,0 +1,95 @@
+﻿@model VetClinic.Core.Entities.Clinic
+
+@{
+    ViewData["Title"] = "Klinik Düzenle";
+}
+
+<h2>Klinik Düzenle</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit" method="post">
+            <input asp-for="Id" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">Klinik Adı</label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Address" class="form-label">Adres</label>
+                <input asp-for="Address" class="form-control" />
+                <span asp-validation-for="Address" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Phone" class="form-label">Telefon</label>
+                <input asp-for="Phone" class="form-control" />
+                <span asp-validation-for="Phone" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">E-posta</label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="OpeningTime" class="form-label">Açılış Saati</label>
+                    <input asp-for="OpeningTime" class="form-control" type="time" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="ClosingTime" class="form-label">Kapanış Saati</label>
+                    <input asp-for="ClosingTime" class="form-control" type="time" />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Çalışma Günleri</label>
+                <div class="d-flex gap-3 flex-wrap">
+                    @{
+                        var days = new[]
+                        {
+                            (1, "monday", "Pazartesi"),
+                            (2, "tuesday", "Salı"),
+                            (4, "wednesday", "Çarşamba"),
+                            (8, "thursday", "Perşembe"),
+                            (16, "friday", "Cuma"),
+                            (32, "saturday", "Cumartesi"),
+                            (64, "sunday", "Pazar")
+                        };
+
+                        foreach (var (value, id, label) in days)
+                        {
+                            var isChecked = ((int)Model.WorkingDays & value) != 0;
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox"
+                                       name="WorkingDays" value="@value"
+                                       id="@id" @(isChecked ? "checked" : "") />
+                                <label class="form-check-label" for="@id">@label</label>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+
+            <div class="mb-3 form-check">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label">Aktif</label>
+            </div>
+
+            <button type="submit" class="btn btn-warning">Güncelle</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

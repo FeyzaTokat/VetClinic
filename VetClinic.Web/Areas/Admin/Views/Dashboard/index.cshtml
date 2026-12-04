@@ -1,0 +1,95 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<h2 class="mb-4">Admin Dashboard</h2>
+
+<div class="row">
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Klinikler</h5>
+                <h2>@ViewBag.TotalClinics</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Veterinerler</h5>
+                <h2>@ViewBag.TotalVeterinarians</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title">Hizmetler</h5>
+                <h2>@ViewBag.TotalServices</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">Toplam Randevu</h5>
+                <h2>@ViewBag.TotalAppointments</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <div class="card border-warning">
+            <div class="card-body">
+                <h5 class="card-title text-warning">Bekleyen Randevular</h5>
+                <h2>@ViewBag.PendingAppointments</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card border-success">
+            <div class="card-body">
+                <h5 class="card-title text-success">Onaylanan Randevular</h5>
+                <h2>@ViewBag.ApprovedAppointments</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card border-primary">
+            <div class="card-body">
+                <h5 class="card-title text-primary">Tamamlanan Randevular</h5>
+                <h2>@ViewBag.CompletedAppointments</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <div class="card border-dark">
+            <div class="card-body">
+                <h5 class="card-title">Toplam Ciro</h5>
+                <h2>@ViewBag.TotalRevenue.ToString("C", new System.Globalization.CultureInfo("tr-TR"))</h2>
+                <small class="text-muted">Tamamlanan randevular</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-12">
+        <h5>Hızlı Erişim</h5>
+        <a asp-area="Admin" asp-controller="Clinic" asp-action="Index"
+           class="btn btn-outline-primary me-2">Klinikler</a>
+        <a asp-area="Admin" asp-controller="Service" asp-action="Index"
+           class="btn btn-outline-success me-2">Hizmetler</a>
+        <a asp-area="Admin" asp-controller="Specialization" asp-action="Index"
+           class="btn btn-outline-info me-2">Uzmanlıklar</a>
+        <a asp-area="Admin" asp-controller="Veterinarian" asp-action="Index"
+           class="btn btn-outline-warning me-2">Veterinerler</a>
+        <a asp-area="Admin" asp-controller="Appointment" asp-action="Index"
+           class="btn btn-outline-danger me-2">Randevular</a>
+    </div>
+</div>

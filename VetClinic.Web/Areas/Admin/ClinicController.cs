@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VetClinic.Core.Entities;
+using VetClinic.Core.Enums;
 using VetClinic.Services.Interfaces;
 
 namespace VetClinic.Web.Areas.Admin.Controllers;
@@ -44,8 +45,12 @@ public class ClinicController : Controller
     // POST: /Admin/Clinic/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(Clinic clinic)
+    public async Task<IActionResult> Create(Clinic clinic, int[] workingDays)
     {
+        clinic.WorkingDays = (WorkingDay)workingDays
+            .Distinct()
+            .Aggregate(0, (current, day) => current | day);
+
         if (!ModelState.IsValid)
             return View(clinic);
 
@@ -77,11 +82,13 @@ public class ClinicController : Controller
     // POST: /Admin/Clinic/Edit/{id}
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, Clinic clinic)
+    public async Task<IActionResult> Edit(int id, Clinic clinic, int[] workingDays)
     {
         if (id != clinic.Id)
             return BadRequest();
-
+        clinic.WorkingDays = (WorkingDay)workingDays
+            .Distinct()
+            .Aggregate(0, (current, day) => current | day);
         if (!ModelState.IsValid)
             return View(clinic);
 

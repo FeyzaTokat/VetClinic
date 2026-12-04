@@ -38,7 +38,7 @@ public class ServiceController : Controller
     // GET: /Admin/Service/Create
     public IActionResult Create()
     {
-        return View();
+        return View(new Service { IsActive = true });
     }
 
     // POST: /Admin/Service/Create

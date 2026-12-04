@@ -1,0 +1,39 @@
+﻿@model VetClinic.Core.Entities.Service
+
+@{
+    ViewData["Title"] = "Hizmet Detayı";
+}
+
+<h2>Hizmet Detayı</h2>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">Hizmet Adı</dt>
+    <dd class="col-sm-9">@Model.Name</dd>
+
+    <dt class="col-sm-3">Açıklama</dt>
+    <dd class="col-sm-9">@Model.Description</dd>
+
+    <dt class="col-sm-3">Süre</dt>
+    <dd class="col-sm-9">@Model.DurationMinutes dakika</dd>
+
+    <dt class="col-sm-3">Fiyat</dt>
+    <dd class="col-sm-9">
+        @Model.Price.ToString("C", new System.Globalization.CultureInfo("tr-TR"))
+    </dd>
+
+    <dt class="col-sm-3">Durum</dt>
+    <dd class="col-sm-9">
+        @if (Model.IsActive)
+        {
+            <span class="badge bg-success">Aktif</span>
+        }
+        else
+        {
+            <span class="badge bg-secondary">Pasif</span>
+        }
+    </dd>
+</dl>
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Düzenle</a>
+<a asp-action="Index" class="btn btn-secondary">Geri Dön</a>

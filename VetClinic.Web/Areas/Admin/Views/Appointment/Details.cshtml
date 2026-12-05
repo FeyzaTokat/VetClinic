@@ -1,0 +1,114 @@
+﻿@model VetClinic.Core.Entities.Appointment
+
+@{
+    ViewData["Title"] = "Randevu Detayı";
+
+    var turkeyTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Turkey Standard Time");
+}
+
+<h2>Randevu Detayı</h2>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">Hayvan</dt>
+    <dd class="col-sm-9">@Model.Pet?.Name (@Model.Pet?.Species)</dd>
+
+    <dt class="col-sm-3">Hayvan Sahibi</dt>
+    <dd class="col-sm-9">@Model.Pet?.Owner?.User?.FullName</dd>
+
+    <dt class="col-sm-3">Veteriner</dt>
+    <dd class="col-sm-9">@Model.Veterinarian?.User?.FullName</dd>
+
+    <dt class="col-sm-3">Klinik</dt>
+    <dd class="col-sm-9">@Model.Clinic?.Name</dd>
+
+    <dt class="col-sm-3">Hizmet</dt>
+    <dd class="col-sm-9">@Model.Service?.Name</dd>
+
+    <dt class="col-sm-3">Tarih/Saat</dt>
+    <dd class="col-sm-9">
+        @TimeZoneInfo.ConvertTimeFromUtc(
+            DateTime.SpecifyKind(Model.StartDateTime, DateTimeKind.Utc),
+            turkeyTimeZone).ToString("dd.MM.yyyy HH:mm")
+    </dd>
+
+    <dt class="col-sm-3">Süre</dt>
+    <dd class="col-sm-9">@Model.DurationMinutes dakika</dd>
+
+    <dt class="col-sm-3">Fiyat</dt>
+    <dd class="col-sm-9">
+        @Model.Price.ToString("C", new System.Globalization.CultureInfo("tr-TR"))
+    </dd>
+
+    <dt class="col-sm-3">Durum</dt>
+    <dd class="col-sm-9">
+        @switch (Model.Status)
+        {
+            case VetClinic.Core.Enums.AppointmentStatus.Pending:
+                <span class="badge bg-warning text-dark">Bekliyor</span>
+                break;
+            case VetClinic.Core.Enums.AppointmentStatus.Approved:
+                <span class="badge bg-success">Onaylandı</span>
+                break;
+            case VetClinic.Core.Enums.AppointmentStatus.Rejected:
+                <span class="badge bg-danger">Reddedildi</span>
+                break;
+            case VetClinic.Core.Enums.AppointmentStatus.Completed:
+                <span class="badge bg-primary">Tamamlandı</span>
+                break;
+            case VetClinic.Core.Enums.AppointmentStatus.Cancelled:
+                <span class="badge bg-secondary">İptal Edildi</span>
+                break;
+        }
+    </dd>
+
+    @if (!string.IsNullOrEmpty(Model.RejectionReason))
+    {
+        <dt class="col-sm-3">Red Nedeni</dt>
+        <dd class="col-sm-9">@Model.RejectionReason</dd>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.CancellationReason))
+    {
+        <dt class="col-sm-3">İptal Nedeni</dt>
+        <dd class="col-sm-9">@Model.CancellationReason</dd>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ExaminationNote))
+    {
+        <dt class="col-sm-3">Muayene Notu</dt>
+        <dd class="col-sm-9">@Model.ExaminationNote</dd>
+    }
+</dl>
+
+@if (Model.Status == VetClinic.Core.Enums.AppointmentStatus.Pending)
+{
+    <form asp-action="Approve" asp-route-id="@Model.Id"
+          method="post" class="d-inline">
+        <button type="submit" class="btn btn-success">Onayla</button>
+    </form>
+
+    <form asp-action="Reject" asp-route-id="@Model.Id"
+          method="post" class="d-inline">
+        <div class="input-group mt-2" style="max-width: 400px;">
+            <input type="text" name="rejectionReason"
+                   class="form-control" placeholder="Red nedeni (isteğe bağlı)" />
+            <button type="submit" class="btn btn-danger">Reddet</button>
+        </div>
+    </form>
+}
+
+@if (Model.Status == VetClinic.Core.Enums.AppointmentStatus.Approved)
+{
+    <form asp-action="AddExaminationNote" asp-route-id="@Model.Id"
+          method="post" class="mt-3">
+        <div class="mb-3" style="max-width: 500px;">
+            <label class="form-label">Muayene Notu</label>
+            <textarea name="note" class="form-control" rows="3"
+                      placeholder="Muayene notunu giriniz..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Notu Kaydet ve Tamamla</button>
+    </form>
+}
+
+<a asp-action="Index" class="btn btn-secondary mt-2">Geri Dön</a>

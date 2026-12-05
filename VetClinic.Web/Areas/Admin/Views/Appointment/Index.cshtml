@@ -1,0 +1,90 @@
+﻿@model IEnumerable<VetClinic.Core.Entities.Appointment>
+
+@{
+    ViewData["Title"] = "Randevular";
+
+    var turkeyTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Turkey Standard Time");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Tüm Randevular</h2>
+</div>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Hayvan</th>
+            <th>Sahibi</th>
+            <th>Veteriner</th>
+            <th>Hizmet</th>
+            <th>Tarih/Saat</th>
+            <th>Fiyat</th>
+            <th>Durum</th>
+            <th>İşlemler</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var appointment in Model)
+        {
+            <tr>
+                <td>@appointment.Pet?.Name</td>
+                <td>@appointment.Pet?.Owner?.User?.FullName</td>
+                <td>@appointment.Veterinarian?.User?.FullName</td>
+                <td>@appointment.Service?.Name</td>
+                <td>
+                    @TimeZoneInfo.ConvertTimeFromUtc(
+                        DateTime.SpecifyKind(appointment.StartDateTime, DateTimeKind.Utc),
+                        turkeyTimeZone).ToString("dd.MM.yyyy HH:mm")
+                </td>
+                <td>
+                    @appointment.Price.ToString("C",
+                        new System.Globalization.CultureInfo("tr-TR"))
+                </td>
+                <td>
+                    @switch (appointment.Status)
+                    {
+                        case VetClinic.Core.Enums.AppointmentStatus.Pending:
+                            <span class="badge bg-warning text-dark">Bekliyor</span>
+                            break;
+                        case VetClinic.Core.Enums.AppointmentStatus.Approved:
+                            <span class="badge bg-success">Onaylandı</span>
+                            break;
+                        case VetClinic.Core.Enums.AppointmentStatus.Rejected:
+                            <span class="badge bg-danger">Reddedildi</span>
+                            break;
+                        case VetClinic.Core.Enums.AppointmentStatus.Completed:
+                            <span class="badge bg-primary">Tamamlandı</span>
+                            break;
+                        case VetClinic.Core.Enums.AppointmentStatus.Cancelled:
+                            <span class="badge bg-secondary">İptal Edildi</span>
+                            break;
+                    }
+                </td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@appointment.Id"
+                       class="btn btn-sm btn-info">Detay</a>
+
+                    @if (appointment.Status == VetClinic.Core.Enums.AppointmentStatus.Pending)
+                    {
+                        <form asp-action="Approve" asp-route-id="@appointment.Id"
+                              method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                        </form>
+                        <form asp-action="Reject" asp-route-id="@appointment.Id"
+                              method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-danger">Reddet</button>
+                        </form>
+                    }
+
+                    @if (appointment.Status == VetClinic.Core.Enums.AppointmentStatus.Approved)
+                    {
+                        <form asp-action="Cancel" asp-route-id="@appointment.Id"
+                              method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-warning">İptal</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

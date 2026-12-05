@@ -1,0 +1,68 @@
+﻿@model VetClinic.Core.Entities.Veterinarian
+
+@{
+    ViewData["Title"] = "Veteriner Detayı";
+}
+
+<h2>Veteriner Detayı</h2>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">Ad Soyad</dt>
+    <dd class="col-sm-9">@Model.User?.FullName</dd>
+
+    <dt class="col-sm-3">E-posta</dt>
+    <dd class="col-sm-9">@Model.User?.Email</dd>
+
+    <dt class="col-sm-3">Klinik</dt>
+    <dd class="col-sm-9">@Model.Clinic?.Name</dd>
+
+    <dt class="col-sm-3">Biyografi</dt>
+    <dd class="col-sm-9">@Model.Bio</dd>
+
+    <dt class="col-sm-3">Uzmanlıklar</dt>
+    <dd class="col-sm-9">
+        @if (Model.VeterinarianSpecializations?.Any() == true)
+        {
+            @string.Join(", ", Model.VeterinarianSpecializations
+                .Select(vs => vs.Specialization?.Name))
+        }
+        else
+        {
+            <span class="text-muted">Tanımlanmamış</span>
+        }
+    </dd>
+
+    <dt class="col-sm-3">Hizmetler</dt>
+    <dd class="col-sm-9">
+        @if (Model.VeterinarianServices?.Any() == true)
+        {
+            @string.Join(", ", Model.VeterinarianServices
+                .Where(vs => vs.IsActive)
+                .Select(vs => vs.Service?.Name))
+        }
+        else
+        {
+            <span class="text-muted">Tanımlanmamış</span>
+        }
+    </dd>
+
+    <dt class="col-sm-3">Durum</dt>
+    <dd class="col-sm-9">
+        @if (Model.IsActive)
+        {
+            <span class="badge bg-success">Aktif</span>
+        }
+        else
+        {
+            <span class="badge bg-secondary">Pasif</span>
+        }
+    </dd>
+</dl>
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Düzenle</a>
+<a asp-area="Admin" asp-controller="WorkingHours" asp-action="Index"
+   asp-route-veterinarianId="@Model.Id" class="btn btn-secondary">
+    Çalışma Saatleri
+</a>
+<a asp-action="Index" class="btn btn-secondary">Geri Dön</a>

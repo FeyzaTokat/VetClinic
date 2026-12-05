@@ -56,6 +56,7 @@ public class WorkingHoursController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(WorkingHours workingHours)
     {
+        ModelState.Remove("Veterinarian");
         if (!ModelState.IsValid)
         {
             var vet = await _veterinarianService
@@ -104,6 +105,8 @@ public class WorkingHoursController : Controller
     {
         if (id != workingHours.Id)
             return BadRequest();
+
+        ModelState.Remove("Veterinarian");
 
         if (!ModelState.IsValid)
         {

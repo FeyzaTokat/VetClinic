@@ -1,0 +1,54 @@
+﻿@model VetClinic.Core.Entities.VaccineRecord
+
+@{
+    ViewData["Title"] = "Aşı Kaydı Ekle";
+    var pet = ViewBag.Pet as VetClinic.Core.Entities.Pet;
+}
+
+<h2>@pet?.Name — Aşı Kaydı Ekle</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-5">
+        <form asp-action="Create" method="post">
+            <input asp-for="PetId" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="VaccineName" class="form-label">Aşı Adı</label>
+                <input asp-for="VaccineName" class="form-control" />
+                <span asp-validation-for="VaccineName" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="AdministeredDate" class="form-label">
+                    Uygulama Tarihi
+                </label>
+                <input asp-for="AdministeredDate" class="form-control" type="date" />
+                <span asp-validation-for="AdministeredDate" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="NextDoseDate" class="form-label">
+                    Sonraki Doz Tarihi
+                </label>
+                <input asp-for="NextDoseDate" class="form-control" type="date" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label">Notlar</label>
+                <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-success">Kaydet</button>
+            <a asp-action="Index" asp-route-petId="@Model.PetId"
+               class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

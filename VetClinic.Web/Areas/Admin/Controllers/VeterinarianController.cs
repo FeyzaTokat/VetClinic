@@ -115,7 +115,7 @@ public class VeterinarianController : Controller
         // 3. Veterinarian kaydı oluştur
         try
         {
-            var veterinarian = new Veterinarian
+            var veterinarian = new VetClinic.Core.Entities.Veterinarian
             {
                 UserId = user.Id,
                 ClinicId = model.ClinicId,
@@ -163,7 +163,7 @@ public class VeterinarianController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(
         int id,
-        Veterinarian veterinarian,
+        VetClinic.Core.Entities.Veterinarian veterinarian,
         int[] specializationIds,
         int[] serviceIds)
     {

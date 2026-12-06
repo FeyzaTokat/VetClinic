@@ -395,7 +395,7 @@ public class AppointmentService : IAppointmentService
                     slots.Add(current);
                 }
 
-                current = slotEnd;
+                current = current.AddMinutes(15);
             }
         }
 

@@ -56,6 +56,15 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 // MVC
 builder.Services.AddControllersWithViews();
 
+// Swagger
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    // Yalnızca REST API uçlarını göster.
+    options.DocInclusionPredicate((_, apiDescription) =>
+        apiDescription.RelativePath?.StartsWith("api/") == true);
+});
+
 // İş mantığı katmanı (Service) kayıtları
 builder.Services.AddScoped<IClinicService, ClinicService>();
 builder.Services.AddScoped<IOwnerService, OwnerService>();
@@ -83,6 +92,13 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
 app.UseRouting();
 
 // Önce Authentication, sonra Authorization

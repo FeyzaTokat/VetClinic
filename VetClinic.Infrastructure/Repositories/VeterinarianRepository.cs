@@ -25,6 +25,10 @@ public class VeterinarianRepository : IVeterinarianRepository
             .Where(v => v.IsActive)
             .Include(v => v.User)
             .Include(v => v.Clinic)
+            .Include(v => v.VeterinarianSpecializations)
+                .ThenInclude(vs => vs.Specialization)
+            .Include(v => v.VeterinarianServices)
+            .ThenInclude(vs => vs.Service)
             .ToListAsync();
 
     public async Task<IEnumerable<Veterinarian>> GetByClinicIdAsync(int clinicId)

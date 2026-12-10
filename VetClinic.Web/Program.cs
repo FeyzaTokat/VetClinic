@@ -89,6 +89,9 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Attribute route ile tanımlanan API Controller adresleri
+app.MapControllers();
+
 // Area route: Admin ve Veterinarian alanları
 app.MapControllerRoute(
     name: "areas",

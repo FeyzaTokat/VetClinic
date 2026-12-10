@@ -1,73 +1,74 @@
-﻿const clinicSelect = document.getElementById('clinicSelect') as HTMLSelectElement;
-const serviceSelect = document.getElementById('serviceSelect') as HTMLSelectElement;
-const veterinarianSelect = document.getElementById('veterinarianSelect') as HTMLSelectElement;
-const dateInput = document.getElementById('dateInput') as HTMLInputElement;
-const slotSelect = document.getElementById('slotSelect') as HTMLSelectElement;
-
-async function loadVeterinarians() {
-const clinicId = clinicSelect.value;
-const serviceId = serviceSelect.value;
-
-if (!clinicId || !serviceId) return;
-
-veterinarianSelect.innerHTML = '
-<option value="">Yükleniyor...</option>';
-slotSelect.innerHTML = '
-<option value="">-- Önce veteriner seçin --</option>';
-
-const response = await fetch(
-`/Appointment/GetVeterinarians?clinicId=${clinicId}&serviceId=${serviceId}`);
-const data = await response.json();
-
-veterinarianSelect.innerHTML = '
-<option value="">-- Veteriner Seçin --</option>';
-
-data.forEach(vet => {
-veterinarianSelect.innerHTML +=
-`
-<option value="${vet.id}">${vet.name}</option>`;
-});
+﻿@{
+    ViewData["Title"] = "Randevu Al";
+    var turkeyCulture = new System.Globalization.CultureInfo("tr-TR");
 }
 
-async function loadSlots() {
-const veterinarianId = veterinarianSelect.value;
-const serviceId = serviceSelect.value;
-const date = dateInput.value;
+<h2>Randevu Al</h2>
+<hr />
 
-if (!veterinarianId || !serviceId || !date) return;
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Book" method="post" id="bookingForm">
+            <div class="mb-3">
+                <label class="form-label">Hayvanınız</label>
+                <select name="petId" class="form-select" required>
+                    <option value="">-- Hayvan Seçin --</option>
+                    @foreach (var pet in ViewBag.Pets as IEnumerable<VetClinic.Core.Entities.Pet> ?? [])
+                    {
+                        <option value="@pet.Id">@pet.Name (@pet.Species)</option>
+                    }
+                </select>
+            </div>
 
-slotSelect.innerHTML = '
-<option value="">Yükleniyor...</option>';
+            <div class="mb-3">
+                <label class="form-label">Hizmet</label>
+                <select name="serviceId" id="serviceSelect" class="form-select" required>
+                    <option value="">-- Hizmet Seçin --</option>
+                    @foreach (var service in ViewBag.Services as IEnumerable<VetClinic.Core.Entities.Service> ?? [])
+                    {
+                        <option value="@service.Id">
+                            @($"{service.Name} ({service.DurationMinutes} dk - {service.Price.ToString("C", turkeyCulture)})")
+                        </option>
+                    }
+                </select>
+            </div>
 
-const response = await fetch(
-`/Appointment/GetAvailableSlots?veterinarianId=${veterinarianId}&serviceId=${serviceId}&date=${date}`);
-const slots = await response.json();
+            <div class="mb-3">
+                <label class="form-label">Klinik</label>
+                <select name="clinicId" id="clinicSelect" class="form-select" required>
+                    <option value="">-- Klinik Seçin --</option>
+                    @foreach (var clinic in ViewBag.Clinics as IEnumerable<VetClinic.Core.Entities.Clinic> ?? [])
+                    {
+                        <option value="@clinic.Id">@clinic.Name</option>
+                    }
+                </select>
+            </div>
 
-if (slots.error) {
-slotSelect.innerHTML =
-`
-<option value="">${slots.error}</option>`;
-return;
+            <div class="mb-3">
+                <label class="form-label">Veteriner</label>
+                <select name="veterinarianId" id="veterinarianSelect" class="form-select" required>
+                    <option value="">-- Önce klinik ve hizmet seçin --</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Tarih</label>
+                <input type="date" id="dateInput" class="form-control"
+                       min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Saat</label>
+                <select name="startDateTime" id="slotSelect" class="form-select" required>
+                    <option value="">-- Önce tarih seçin --</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-success">Randevu Al</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/book.js" asp-append-version="true"></script>
 }
-
-slotSelect.innerHTML = '
-<option value="">-- Saat Seçin --</option>';
-
-slots.forEach(slot => {
-const dateTime = `${date}T${slot}:00`;
-slotSelect.innerHTML +=
-`
-<option value="${dateTime}">${slot}</option>`;
-});
-
-if (slots.length === 0) {
-slotSelect.innerHTML =
-'
-<option value="">Bu tarihte uygun saat yok</option>';
-}
-}
-
-clinicSelect.addEventListener('change', loadVeterinarians);
-serviceSelect.addEventListener('change', loadVeterinarians);
-veterinarianSelect.addEventListener('change', loadSlots);
-dateInput.addEventListener('change', loadSlots);

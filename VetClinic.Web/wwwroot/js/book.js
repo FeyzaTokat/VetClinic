@@ -1,5 +1,4 @@
-﻿
-document.addEventListener('DOMContentLoaded', () => {
+﻿document.addEventListener('DOMContentLoaded', () => {
 
     const clinicSelect = document.getElementById('clinicSelect');
     const serviceSelect = document.getElementById('serviceSelect');
@@ -7,7 +6,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const dateInput = document.getElementById('dateInput');
     const slotSelect = document.getElementById('slotSelect');
 
-    // HTML elemanlarının bulunup bulunmadığını kontrol ediyoruz.
     if (!clinicSelect || !serviceSelect ||
         !veterinarianSelect || !dateInput || !slotSelect) {
 
@@ -15,14 +13,14 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
-    // Veterinerleri getir.
+    const areaPrefix = window.location.pathname.toLowerCase().includes('/member/')
+        ? '/Member'
+        : '';
+
     async function loadVeterinarians() {
 
         const clinicId = clinicSelect.value;
         const serviceId = serviceSelect.value;
-
-        console.log('Seçilen klinik:', clinicId);
-        console.log('Seçilen hizmet:', serviceId);
 
         veterinarianSelect.innerHTML =
             '<option value="">-- Veteriner Seçin --</option>';
@@ -31,7 +29,6 @@ document.addEventListener('DOMContentLoaded', () => {
             '<option value="">-- Önce veteriner seçin --</option>';
 
         if (!clinicId || !serviceId) {
-            console.warn('Klinik veya hizmet seçilmedi.');
             return;
         }
 
@@ -46,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             const response = await fetch(
-                `/Appointment/GetVeterinarians?${params}`
+                `${areaPrefix}/Appointment/GetVeterinarians?${params}`
             );
 
             if (!response.ok) {
@@ -54,8 +51,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const data = await response.json();
-
-            console.log('Gelen veterinerler:', data);
 
             veterinarianSelect.innerHTML =
                 '<option value="">-- Veteriner Seçin --</option>';
@@ -89,8 +84,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-
-    // Uygun saatleri getir.
     async function loadSlots() {
 
         const veterinarianId = veterinarianSelect.value;
@@ -116,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             const response = await fetch(
-                `/Appointment/GetAvailableSlots?${params}`
+                `${areaPrefix}/Appointment/GetAvailableSlots?${params}`
             );
 
             if (!response.ok) {
@@ -124,8 +117,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const slots = await response.json();
-
-            console.log('Gelen uygun saatler:', slots);
 
             if (slots.error) {
 
@@ -171,18 +162,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-
-    // Seçim değişikliklerini dinle.
     clinicSelect.addEventListener('change', loadVeterinarians);
-
     serviceSelect.addEventListener('change', loadVeterinarians);
-
     veterinarianSelect.addEventListener('change', loadSlots);
-
     dateInput.addEventListener('change', loadSlots);
 
-
-    // Sayfa açıldığında seçimler doluysa veterinerleri getir.
     if (clinicSelect.value && serviceSelect.value) {
         loadVeterinarians();
     }

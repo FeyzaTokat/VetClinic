@@ -4,8 +4,9 @@ using VetClinic.Core.Entities;
 using VetClinic.Core.Enums;
 using VetClinic.Services.Interfaces;
 
-namespace VetClinic.Web.Controllers;
+namespace VetClinic.Web.Areas.Member.Controllers;
 
+[Area("Member")]
 [Authorize(Roles = "Member")]
 public class AppointmentController : Controller
 {
@@ -36,14 +37,14 @@ public class AppointmentController : Controller
         User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
         ?? string.Empty;
 
-    // GET: /Appointment
+    // GET: /Member/Appointment
     public async Task<IActionResult> Index()
     {
         var owner = await _ownerService.GetByUserIdAsync(UserId);
         if (owner == null)
         {
             TempData["Error"] = "Hayvan sahibi profili bulunamadı.";
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Home", new { area = "" });
         }
 
         var pets = await _petService.GetByOwnerIdAsync(owner.Id);
@@ -59,7 +60,7 @@ public class AppointmentController : Controller
         return View(allAppointments.OrderByDescending(a => a.StartDateTime));
     }
 
-    // GET: /Appointment/Details/{id}
+    // GET: /Member/Appointment/Details/{id}
     public async Task<IActionResult> Details(int id)
     {
         var appointment = await _appointmentService
@@ -74,14 +75,14 @@ public class AppointmentController : Controller
         return View(appointment);
     }
 
-    // GET: /Appointment/Book
+    // GET: /Member/Appointment/Book
     public async Task<IActionResult> Book()
     {
         var owner = await _ownerService.GetByUserIdAsync(UserId);
         if (owner == null)
         {
             TempData["Error"] = "Hayvan sahibi profili bulunamadı.";
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Home", new { area = "" });
         }
 
         ViewBag.Pets = await _petService.GetByOwnerIdAsync(owner.Id);
@@ -91,7 +92,7 @@ public class AppointmentController : Controller
         return View();
     }
 
-    // GET: /Appointment/GetVeterinarians?clinicId={clinicId}&serviceId={serviceId}
+    // GET: /Member/Appointment/GetVeterinarians?clinicId={clinicId}&serviceId={serviceId}
     public async Task<IActionResult> GetVeterinarians(int clinicId, int serviceId)
     {
         var veterinarians = await _veterinarianService.GetByClinicIdAsync(clinicId);
@@ -113,7 +114,7 @@ public class AppointmentController : Controller
         return Json(available);
     }
 
-    // GET: /Appointment/GetAvailableSlots?veterinarianId={veterinarianId}&serviceId={serviceId}&date={date}
+    // GET: /Member/Appointment/GetAvailableSlots?veterinarianId={veterinarianId}&serviceId={serviceId}&date={date}
     public async Task<IActionResult> GetAvailableSlots(
         int veterinarianId, int serviceId, DateOnly date)
     {
@@ -130,7 +131,7 @@ public class AppointmentController : Controller
         }
     }
 
-    // POST: /Appointment/Book
+    // POST: /Member/Appointment/Book
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Book(
@@ -170,7 +171,7 @@ public class AppointmentController : Controller
         return View();
     }
 
-    // POST: /Appointment/Cancel/{id}
+    // POST: /Member/Appointment/Cancel/{id}
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Cancel(int id, string? cancellationReason)

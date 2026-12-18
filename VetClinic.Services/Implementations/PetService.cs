@@ -4,6 +4,7 @@ using VetClinic.Services.Interfaces;
 
 namespace VetClinic.Services.Implementations;
 
+// Üyenin kendi hayvan kayıtları için CRUD ve sahiplik kontrollerini yürütür.
 public class PetService : IPetService
 {
     private readonly IUnitOfWork _unitOfWork;
@@ -44,6 +45,7 @@ public class PetService : IPetService
         return pet;
     }
 
+    // OwnerId'yi koruyarak izinli alanları günceller.
     public async Task UpdateAsync(Pet pet, string userId)
     {
         var existing = await _unitOfWork.Pets.GetByIdAsync(pet.Id)
@@ -69,6 +71,7 @@ public class PetService : IPetService
         await _unitOfWork.SaveChangesAsync();
     }
 
+    // Hayvanı pasife alır; geçmiş randevu ve aşı ilişkilerini korur.
     public async Task DeleteAsync(int id, string userId)
     {
         var pet = await _unitOfWork.Pets.GetByIdAsync(id)

@@ -1,0 +1,83 @@
+﻿@model VetClinic.Web.Models.Pet.PetEditViewModel
+
+@{
+    ViewData["Title"] = "Hayvan Düzenle";
+    ViewData["FullWidth"] = true;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
+
+<div class="pp-page-bg">
+    <div class="pp-sheet-wrap">
+        <section class="pp-panel pp-hero">
+            <partial name="_MemberTopbar" />
+
+            <div class="row justify-content-center py-2">
+                <div class="col-lg-7">
+                    <div class="pp-why-card pp-auth-card">
+                        <span class="pp-chip-badge mb-2">
+                            <span class="pp-chip-dot"></span>
+                            <span>@Model.Name · KAYIT DÜZENLEME</span>
+                        </span>
+                        <h1 class="pp-why-card-title fs-3 mt-1">Hayvan Bilgilerini Düzenle</h1>
+                        <p class="pp-why-card-text mb-3">
+                            Evcil dostunuzun kimlik, tür, doğum tarihi ve kilo bilgilerini buradan güncelleyebilirsiniz.
+                        </p>
+
+                        <form asp-action="Edit" method="post">
+                            <input asp-for="Id" type="hidden" />
+                            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label asp-for="Name" class="form-label small fw-semibold">Adı</label>
+                                    <input asp-for="Name" class="form-control" />
+                                    <span asp-validation-for="Name" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="Species" class="form-label small fw-semibold">Tür</label>
+                                    <input asp-for="Species" class="form-control" />
+                                    <span asp-validation-for="Species" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label asp-for="Breed" class="form-label small fw-semibold">Irk</label>
+                                    <input asp-for="Breed" class="form-control" />
+                                    <span asp-validation-for="Breed" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-3">
+                                    <label asp-for="BirthDate" class="form-label small fw-semibold">Doğum Tarihi</label>
+                                    <input asp-for="BirthDate" class="form-control" type="date" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label asp-for="Weight" class="form-label small fw-semibold">Kilo (kg)</label>
+                                    <input asp-for="Weight" class="form-control" type="number" step="0.1" min="0" />
+                                    <span asp-validation-for="Weight" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <hr />
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="submit" class="pp-pill-btn pp-pill-btn--sm border-0 px-4 py-2">
+                                    <i class="bi bi-check-lg me-1"></i> Güncelle
+                                </button>
+                                <a asp-action="Index" class="pp-chip-badge text-decoration-none px-3 py-2">İptal</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

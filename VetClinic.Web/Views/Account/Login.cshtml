@@ -2,47 +2,65 @@
 
 @{
     ViewData["Title"] = "Giriş Yap";
+    ViewData["FullWidth"] = true;
 }
 
-<div class="row justify-content-center mt-5">
-    <div class="col-md-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h4 class="card-title text-center mb-4">Giriş Yap</h4>
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
 
-                <form asp-action="Login" method="post">
-                    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
-                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<div class="pp-page-bg">
+    <div class="pp-sheet-wrap">
+        <section class="pp-panel pp-hero">
+            <partial name="_Navbar" />
 
-                    <div class="mb-3">
-                        <label asp-for="Email" class="form-label"></label>
-                        <input asp-for="Email" class="form-control" placeholder="ornek@email.com" />
-                        <span asp-validation-for="Email" class="text-danger small"></span>
+            <div class="row justify-content-center py-2">
+                <div class="col-md-6 col-lg-5">
+                    <div class="pp-why-card pp-auth-card">
+                        <span class="pp-chip-badge mb-2">
+                            <span class="pp-chip-dot"></span>
+                            <span>THE PAW PAW · ÜYE GİRİŞİ</span>
+                        </span>
+                        <h1 class="pp-why-card-title fs-3 mt-1">Giriş Yap</h1>
+                        <p class="pp-why-card-text mb-3">
+                            Patili dostlarınızın profilini, aşı takvimini ve şube randevularını yönetmek için giriş yapın.
+                        </p>
+
+                        <form asp-action="Login" method="post">
+                            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+                            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                            <div class="mb-3">
+                                <label asp-for="Email" class="form-label small fw-semibold"></label>
+                                <input asp-for="Email" class="form-control" placeholder="ornek@email.com" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Password" class="form-label small fw-semibold"></label>
+                                <input asp-for="Password" type="password" class="form-control" />
+                                <span asp-validation-for="Password" class="text-danger small"></span>
+                            </div>
+
+                            <div class="form-check mb-4">
+                                <input asp-for="RememberMe" class="form-check-input" />
+                                <label asp-for="RememberMe" class="form-check-label small"></label>
+                            </div>
+
+                            <button type="submit" class="pp-pill-btn pp-pill-btn--sm border-0 w-100 py-2">
+                                Giriş Yap
+                            </button>
+                        </form>
+
+                        <hr class="my-4" />
+                        <div class="text-center small">
+                            <span class="me-2">Hesabınız yok mu?</span>
+                            <a asp-action="Register" class="pp-auth-footer-link text-decoration-underline">Hemen Kayıt Olun</a>
+                        </div>
                     </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Password" class="form-label"></label>
-                        <input asp-for="Password" type="password" class="form-control" />
-                        <span asp-validation-for="Password" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-3 form-check">
-                        <input asp-for="RememberMe" class="form-check-input" />
-                        <label asp-for="RememberMe" class="form-check-label"></label>
-                    </div>
-
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-success">Giriş Yap</button>
-                    </div>
-                </form>
-
-                <hr />
-                <p class="text-center mb-0">
-                    Hesabınız yok mu?
-                    <a asp-action="Register">Kayıt Ol</a>
-                </p>
+                </div>
             </div>
-        </div>
+        </section>
     </div>
 </div>
 

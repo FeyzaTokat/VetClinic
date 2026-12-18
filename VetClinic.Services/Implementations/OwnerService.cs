@@ -4,6 +4,7 @@ using VetClinic.Services.Interfaces;
 
 namespace VetClinic.Services.Implementations;
 
+// Hayvan sahibi profillerini ve Identity eşleşmelerini yönetir.
 public class OwnerService : IOwnerService
 {
     private readonly IUnitOfWork _unitOfWork;

@@ -1,0 +1,244 @@
+﻿@model IEnumerable<VetClinic.Core.Entities.Pet>
+
+@{
+    ViewData["Title"] = "Hayvanlarım";
+    ViewData["FullWidth"] = true;
+    var petList = Model.ToList();
+    var secili = petList.FirstOrDefault(p => p.IsActive) ?? petList.FirstOrDefault();
+
+    int? HesaplaYas(DateOnly? birthDate) =>
+        birthDate.HasValue
+            ? Math.Max(0, DateTime.Today.Year - birthDate.Value.ToDateTime(TimeOnly.MinValue).Year)
+            : null;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
+
+<div class="pp-page-bg">
+    <div class="pp-sheet-wrap">
+        <section class="pp-panel pp-hero">
+            <partial name="_MemberTopbar" />
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                <div>
+                    <span class="pp-chip-badge mb-2">
+                        <span class="pp-chip-dot"></span>
+                        <span>ÜYE PORTALI · @User.Identity?.Name</span>
+                    </span>
+                    <h1 class="pp-why-heading text-start fs-1">HAYVANLARIM</h1>
+                    <p class="pp-why-card-text mt-1">
+                        Patili dostlarınızın detaylarını inceleyin, düzenleyin, aşı takvimlerini yönetin veya kaydı pasife alın.
+                    </p>
+                </div>
+
+                <a asp-action="Create" class="pp-pill-btn pp-pill-btn--sm px-4 py-2">
+                    <i class="bi bi-plus-lg me-1"></i> YENİ HAYVAN EKLE
+                </a>
+            </div>
+
+            @if (!petList.Any())
+            {
+                <div class="pp-why-card text-center py-5">
+                    <i class="bi bi-clipboard2-pulse fs-1 d-block mb-2" style="color: var(--pp-cta-red);"></i>
+                    <h3 class="pp-why-card-title fs-4">Henüz kayıtlı hayvanınız bulunmuyor</h3>
+                    <p class="pp-why-card-text mb-3">
+                        Randevu oluşturmak ve aşı takvimini takip etmek için ilk evcil dostunuzu ekleyin.
+                    </p>
+                    <a asp-action="Create" class="pp-pill-btn pp-pill-btn--sm px-4 py-2">
+                        <i class="bi bi-plus-lg me-1"></i> HEMEN EKLEYİN
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="pp-portal-split">
+                    <div class="d-flex flex-column gap-3" id="ppPetCardList">
+                        @foreach (var pet in petList)
+                        {
+                            var yas = HesaplaYas(pet.BirthDate);
+                            var yasKilo = (yas.HasValue ? $"{yas} Yaş" : "-") + (pet.Weight != null ? $" · {pet.Weight} kg" : "");
+                            var turIrk = pet.Species + (string.IsNullOrEmpty(pet.Breed) ? "" : " · " + pet.Breed);
+                            var asiSayisi = pet.VaccineRecords?.Count() ?? 0;
+                            var sonAsi = pet.VaccineRecords?.OrderByDescending(v => v.AdministeredDate).FirstOrDefault();
+                            var sonAsiMetni = sonAsi != null
+                                ? $"{sonAsi.VaccineName} · {sonAsi.AdministeredDate:dd.MM.yyyy}" + (string.IsNullOrEmpty(sonAsi.Notes) ? "" : $" — {sonAsi.Notes}")
+                                : "";
+
+                            <div class="pp-why-card pp-pet-card @(secili != null && pet.Id == secili.Id ? "pp-pet-card--selected" : "")"
+                                 data-pet-id="@pet.Id"
+                                 data-pet-name="@pet.Name"
+                                 data-pet-species="@pet.Species"
+                                 data-pet-turirk="@turIrk"
+                                 data-pet-status="@(pet.IsActive ? "Aktif Kayıt" : "Pasif Kayıt")"
+                                 data-pet-yaskilo="@yasKilo"
+                                 data-pet-vaccine-count="@asiSayisi"
+                                 data-pet-last-vaccine="@sonAsiMetni"
+                                 data-vaccine-url="@Url.Action("Index", "VaccineRecord", new { petId = pet.Id })"
+                                 data-appointment-url="@Url.Action("Book", "Appointment", new { petId = pet.Id })">
+
+                                <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <span class="pp-testi-avatar"><i class="fa-solid fa-paw"></i></span>
+                                        <div>
+                                            <div class="pp-why-card-title mb-0">
+                                                @pet.Name
+                                                <span class="small fw-normal opacity-75 ms-1">@turIrk</span>
+                                            </div>
+                                            <div class="pp-why-card-text">@yasKilo</div>
+                                        </div>
+                                    </div>
+                                    <span class="pp-chip-badge">
+                                        <span class="pp-chip-dot"></span>
+                                        <span>@(pet.IsActive ? "Aktif" : "Pasif")</span>
+                                    </span>
+                                </div>
+
+                                <hr class="my-3" style="border-color: rgba(139, 45, 30, 0.2);" />
+
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <a asp-action="Details" asp-route-id="@pet.Id" class="pp-chip-badge text-decoration-none">
+                                        <i class="fa-solid fa-eye" aria-hidden="true"></i> Detay
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@pet.Id" class="pp-chip-badge text-decoration-none">
+                                        <i class="fa-solid fa-pen" aria-hidden="true"></i> Düzenle
+                                    </a>
+                                    <a asp-controller="VaccineRecord" asp-action="Index" asp-route-petId="@pet.Id"
+                                       class="pp-chip-badge text-decoration-none" style="background-color: var(--pp-accent-yellow);">
+                                        <i class="fa-solid fa-syringe" aria-hidden="true"></i> Aşılar
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@pet.Id" method="post" class="d-inline ms-auto"
+                                          onsubmit="return confirm('Pasife almak istediğinize emin misiniz?')">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="pp-chip-badge" style="cursor: pointer;">
+                                            <i class="bi bi-slash-circle"></i> Sil
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    @if (secili != null)
+                    {
+                        var sYas = HesaplaYas(secili.BirthDate);
+                        var sYasKilo = (sYas.HasValue ? $"{sYas} Yaş" : "-") + (secili.Weight != null ? $" · {secili.Weight} kg" : "");
+                        var sTurIrk = secili.Species + (string.IsNullOrEmpty(secili.Breed) ? "" : " · " + secili.Breed);
+                        var sAsiSayisi = secili.VaccineRecords?.Count() ?? 0;
+                        var sSonAsi = secili.VaccineRecords?.OrderByDescending(v => v.AdministeredDate).FirstOrDefault();
+
+                        <aside class="pp-why-card pp-auth-card pp-detail-sticky" id="ppPetDetailPanel">
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                <span class="pp-chip-badge">
+                                    <span class="pp-chip-dot"></span>
+                                    <span id="ppDetailTurIrk">@sTurIrk</span>
+                                </span>
+                                <span class="small fw-semibold" id="ppDetailStatus">@(secili.IsActive ? "Aktif Kayıt" : "Pasif Kayıt")</span>
+                            </div>
+
+                            <h2 class="pp-why-card-title fs-3 mt-1" id="ppDetailTitle">@secili.Name Detayı</h2>
+
+                            <div class="row g-2 my-3 p-3 rounded-3" style="background-color: rgba(255, 253, 251, 0.12);">
+                                <div class="col-6">
+                                    <div class="small opacity-75">Yaş / Kilo</div>
+                                    <div class="fw-bold" id="ppDetailYasKilo">@sYasKilo</div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="small opacity-75">Tür</div>
+                                    <div class="fw-bold" id="ppDetailSpecies">@secili.Species</div>
+                                </div>
+                            </div>
+
+                            <div id="ppDetailVaccineBox" style="@(sSonAsi != null ? "" : "display:none;")">
+                                <div class="small fw-bold text-uppercase opacity-75 mb-1">Son Aşı Kaydı</div>
+                                <p class="small mb-3" id="ppDetailVaccineText">
+                                    @if (sSonAsi != null)
+                                    {
+                                        @($"{sSonAsi.VaccineName} · {sSonAsi.AdministeredDate:dd.MM.yyyy}" + (string.IsNullOrEmpty(sSonAsi.Notes) ? "" : $" — {sSonAsi.Notes}"))
+                                    }
+                                </p>
+                            </div>
+
+                            <hr />
+
+                            <div class="d-grid gap-2">
+                                <a id="ppDetailVaccineLink"
+                                   asp-controller="VaccineRecord" asp-action="Index" asp-route-petId="@secili.Id"
+                                   class="pp-pill-btn pp-pill-btn--sm w-100 py-2"
+                                   style="background-color: var(--pp-accent-yellow); color: var(--pp-ink);">
+                                    Aşı Takvimini Gör
+                                </a>
+                            </div>
+                        </aside>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var cards = document.querySelectorAll('#ppPetCardList .pp-pet-card');
+            if (!cards.length) return;
+
+            var titleEl = document.getElementById('ppDetailTitle');
+            var turIrkEl = document.getElementById('ppDetailTurIrk');
+            var statusEl = document.getElementById('ppDetailStatus');
+            var yasKiloEl = document.getElementById('ppDetailYasKilo');
+            var speciesEl = document.getElementById('ppDetailSpecies');
+            var vacBoxEl = document.getElementById('ppDetailVaccineBox');
+            var vacTextEl = document.getElementById('ppDetailVaccineText');
+            var vacLinkEl = document.getElementById('ppDetailVaccineLink');
+            var appLinkEl = document.getElementById('ppDetailAppointmentLink');
+
+            cards.forEach(function (card) {
+                card.addEventListener('click', function (e) {
+                    var target = e.target instanceof HTMLElement ? e.target : null;
+                    if (target && (target.closest('a') || target.closest('button') || target.closest('form'))) {
+                        return;
+                    }
+
+                    cards.forEach(function (c) { c.classList.remove('pp-pet-card--selected'); });
+                    card.classList.add('pp-pet-card--selected');
+
+                    var name = card.getAttribute('data-pet-name') || '';
+                    var turIrk = card.getAttribute('data-pet-turirk') || '';
+                    var status = card.getAttribute('data-pet-status') || '';
+                    var yasKilo = card.getAttribute('data-pet-yaskilo') || '-';
+                    var species = card.getAttribute('data-pet-species') || '-';
+                    var vacCount = card.getAttribute('data-pet-vaccine-count') || '0';
+                    var lastVac = card.getAttribute('data-pet-last-vaccine') || '';
+                    var vacUrl = card.getAttribute('data-vaccine-url') || '#';
+                    var appUrl = card.getAttribute('data-appointment-url') || '#';
+
+                    if (titleEl) titleEl.textContent = name + ' Detayı';
+                    if (turIrkEl) turIrkEl.textContent = turIrk;
+                    if (statusEl) statusEl.textContent = status;
+                    if (yasKiloEl) yasKiloEl.textContent = yasKilo;
+                    if (speciesEl) speciesEl.textContent = species;
+
+                    if (vacBoxEl && vacTextEl) {
+                        if (lastVac) {
+                            vacBoxEl.style.display = '';
+                            vacTextEl.textContent = lastVac;
+                        } else {
+                            vacBoxEl.style.display = 'none';
+                            vacTextEl.textContent = '';
+                        }
+                    }
+
+                    if (vacLinkEl) {
+                        vacLinkEl.setAttribute('href', vacUrl);
+                        vacLinkEl.textContent = 'Aşı Takvimini Gör';
+                    }
+                    if (appLinkEl) {
+                        appLinkEl.setAttribute('href', appUrl);
+                    }
+                });
+            });
+        })();
+    </script>
+}

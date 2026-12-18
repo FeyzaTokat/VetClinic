@@ -15,4 +15,7 @@ public interface IVeterinarianRepository
     void Delete(Veterinarian veterinarian);
     Task UpdateSpecializationsAsync(int veterinarianId, IEnumerable<int> specializationIds);
     Task UpdateServicesAsync(int veterinarianId, IEnumerable<int> serviceIds);
+
+    // Seçilen hizmeti sunan aktif veterinerleri tek sorguda getirir.
+    Task<IEnumerable<Veterinarian>> GetAllActiveByServiceIdAsync(int serviceId);
 }

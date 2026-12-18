@@ -1,8 +1,461 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Ana Sayfa";
+    ViewData["FullWidth"] = true;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
+
+<div class="pp-page-bg">
+    <div class="pp-sheet-wrap">
+
+        <!-- 1. HERO / ÜST ALAN -->
+        <section class="pp-panel pp-hero">
+            <header class="pp-topbar">
+                <a class="pp-brand" asp-controller="Home" asp-action="Index">
+                    <img src="~/images/logo-paw.png" alt="The Paw Paw Logo" class="pp-brand-logo" />
+                    <span class="pp-brand-text" style="color: var(--pp-cta-red);">THE PAW PAW</span>
+                </a>
+
+                <nav class="pp-nav" aria-label="Ana Menü">
+                    <a asp-controller="Home" asp-action="Index" asp-fragment="hizmetler" class="pp-nav-link" style="color: var(--pp-cta-red);">Hizmetler</a>
+                    <a asp-controller="Home" asp-action="Index" asp-fragment="neden-bizi-secmelisiniz" class="pp-nav-link" style="color: var(--pp-cta-red);">Hakkımızda</a>
+                    <a asp-controller="Home" asp-action="Index" asp-fragment="iletisim" class="pp-nav-link" style="color: var(--pp-cta-red);">İletişim</a>
+                </nav>
+
+                <a class="pp-pill-btn pp-pill-btn--sm" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+            </header>
+
+            <div class="pp-hero-body">
+                <div class="pp-hero-center">
+                    <h1 class="pp-hero-title">
+                        THE PAW PAW<br />
+                        KLİNİK
+                    </h1>
+
+                    <p class="pp-hero-desc">
+                        Profesyonel veteriner hekimliğinin dostunuzda yaratacağı farkı keşfedin.
+                        Randevunuzu bugün oluşturun ve minik dostunuza özenle bakalım!
+                    </p>
+                </div>
+
+                <div class="pp-hero-bottom-row">
+                    <div class="pp-hero-bottom-row">
+                        <div class="pp-hero-art-group">
+                            <img src="~/images/dog-left.jpeg" alt="Kahverengi Köpek" class="pet-portrait-img" />
+                            <img src="~/images/cat.jpeg" alt="Kedi Görseli" class="pet-portrait-img" />
+                            <img src="~/images/dog-middle.jpeg" alt="Beyaz Tüylü Köpek" class="pet-portrait-img" />
+                            <img src="~/images/dog-right.jpeg" alt="Pug Köpek" class="pet-portrait-img" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. HİZMETLERİMİZ (01 - 05 LİSTE) -->
+        <section id="hizmetler" class="pp-panel pp-services">
+            <div class="pp-services-head">
+                <div class="pp-chip-badge">
+                    <span class="pp-chip-dot"></span>
+                    <span>HİZMETLERİMİZ</span>
+                </div>
+                <h2 class="pp-services-heading">NE SUNUYORUZ</h2>
+            </div>
+
+            <div class="pp-service-list" id="ppServiceList">
+                <div class="pp-service-row">
+                    <span class="pp-service-no">01</span>
+                    <span class="pp-service-name">MUAYENE</span>
+                    <span class="pp-service-desc">Genel sağlık muayenesi</span>
+                    <a class="pp-service-arrow" asp-controller="Appointment" asp-action="Index" aria-label="Muayene">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <polyline points="15 6 21 12 15 18"></polyline>
+                        </svg>
+                    </a>
+                </div>
+
+                <div class="pp-service-row">
+                    <span class="pp-service-no">02</span>
+                    <span class="pp-service-name">AŞI</span>
+                    <span class="pp-service-desc">Aşı uygulaması</span>
+                    <a class="pp-service-arrow" asp-controller="Appointment" asp-action="Index" aria-label="Aşı">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <polyline points="15 6 21 12 15 18"></polyline>
+                        </svg>
+                    </a>
+                </div>
+
+                <div class="pp-service-row">
+                    <span class="pp-service-no">03</span>
+                    <span class="pp-service-name">KISIRLAŞTIRMA</span>
+                    <span class="pp-service-desc">Kısırlaştırma operasyonu</span>
+                    <a class="pp-service-arrow" asp-controller="Appointment" asp-action="Index" aria-label="Kısırlaştırma">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <polyline points="15 6 21 12 15 18"></polyline>
+                        </svg>
+                    </a>
+                </div>
+
+                <div class="pp-service-row">
+                    <span class="pp-service-no">04</span>
+                    <span class="pp-service-name">DİŞ TEMİZLİĞİ</span>
+                    <span class="pp-service-desc">Diş taşı temizliği</span>
+                    <a class="pp-service-arrow" asp-controller="Appointment" asp-action="Index" aria-label="Diş Temizliği">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <polyline points="15 6 21 12 15 18"></polyline>
+                        </svg>
+                    </a>
+                </div>
+
+                <div class="pp-service-row">
+                    <span class="pp-service-no">05</span>
+                    <span class="pp-service-name">TIRAŞ &amp; BAKIM</span>
+                    <span class="pp-service-desc">Tıraş ve bakım hizmeti</span>
+                    <a class="pp-service-arrow" asp-controller="Appointment" asp-action="Index" aria-label="Tıraş ve Bakım">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <polyline points="15 6 21 12 15 18"></polyline>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. NEDEN BİZİ SEÇMELİSİNİZ + BANNER -->
+        <section id="neden-bizi-secmelisiniz" class="pp-panel pp-why">
+            <div class="pp-why-top">
+                <div class="pp-chip-badge">
+                    <span class="pp-chip-dot"></span>
+                    <span>AVANTAJLAR</span>
+                </div>
+                <h2 class="pp-why-heading">NEDEN BİZİ SEÇMELİSİNİZ</h2>
+            </div>
+
+            <div class="pp-why-grid">
+                <article class="pp-why-card pp-why-card--1">
+                    <h3 class="pp-why-card-title">DENEYİMLİ HEKİMLER</h3>
+                    <p class="pp-why-card-text">
+                        Uzman veteriner ekibimiz farklı tür ve yaşlarda geniş klinik deneyime sahiptir.
+                    </p>
+                </article>
+
+                <article class="pp-why-card pp-why-card--2">
+                    <h3 class="pp-why-card-title">TEMİZ VE GÜVENLİ ORTAM</h3>
+                    <p class="pp-why-card-text">
+                        Dostunuzun sağlığı için en yüksek hijyen ve güvenlik standartlarını koruyoruz.
+                    </p>
+                </article>
+
+                <article class="pp-why-card pp-why-card--3">
+                    <h3 class="pp-why-card-title">KİŞİYE ÖZEL BAKIM</h3>
+                    <p class="pp-why-card-text">
+                        Her dostumuzun özel ihtiyaçlarına göre sevgiyle planlanmış bakım sunarız.
+                    </p>
+                </article>
+
+                <article class="pp-why-card pp-why-card--4">
+                    <h3 class="pp-why-card-title">KOLAY RANDEVU</h3>
+                    <p class="pp-why-card-text">
+                        Size ve dostunuza uygun saatte online ya da telefonla kolayca randevu alın.
+                    </p>
+                </article>
+            </div>
+
+            <div class="pp-why-banner">
+                <svg class="pp-cloud-shape" viewBox="0 0 1440 340" preserveAspectRatio="none" aria-hidden="true">
+                    <circle cx="88" cy="30" r="14" fill="#FFFDFB"></circle>
+                    <circle cx="382" cy="22" r="8.5" fill="#FFFDFB"></circle>
+                    <circle cx="678" cy="16" r="11.5" fill="#FFFDFB"></circle>
+                    <circle cx="1142" cy="20" r="8" fill="#FFFDFB"></circle>
+
+                    <path d="
+                    M -40,86
+                    A 82,82 0 0,1 66,112
+                    A 94,94 0 0,1 196,94
+                    A 106,106 0 0,1 372,74
+                    A 90,90 0 0,1 506,96
+                    A 82,82 0 0,1 624,104
+                    A 98,98 0 0,1 782,76
+                    A 104,104 0 0,1 954,70
+                    A 112,112 0 0,1 1142,58
+                    A 94,94 0 0,1 1280,84
+                    A 102,102 0 0,1 1446,66
+                    L 1480,92
+                    L 1480,256
+                    A 94,94 0 0,1 1332,276
+                    A 104,104 0 0,1 1164,264
+                    A 114,114 0 0,1 964,288
+                    A 98,98 0 0,1 810,270
+                    A 90,90 0 0,1 666,278
+                    A 110,110 0 0,1 478,284
+                    A 94,94 0 0,1 334,272
+                    A 102,102 0 0,1 164,286
+                    A 88,88 0 0,1 16,262
+                    A 78,78 0 0,1 -40,246
+                    Z" fill="#FFFDFB"></path>
+                </svg>
+
+                <div class="pp-why-banner-content">
+                    <h2 class="pp-banner-title">
+                        YALNIZCA KLİNİK DEĞİLİZ —<br />
+                        BİZ HAYVAN SEVERİZ
+                    </h2>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. YORUMLAR + RANDEVU ÇAĞRISI + İLETİŞİM FOOTER -->
+        <section class="pp-panel pp-bottom" style="border-bottom: none; padding-bottom: 0;">
+            <div class="pp-testimonials" id="ppTestimonials">
+                <article class="pp-testi-card">
+                    <div class="pp-testi-header">
+                        <span class="pp-testi-avatar" aria-hidden="true"><i class="fa-solid fa-dog"></i></span>
+                        <div>
+                            <div class="pp-testi-author">SELİN &amp; MİLO</div>
+                            <div class="pp-testi-stars">★★★★★</div>
+                        </div>
+                    </div>
+                    <p class="pp-testi-quote">
+                        "Milo muayeneden sonra çok sakin ve mutluydu. Ekip son derece ilgiliydi ve hayvanlara gerçekten değer verdikleri belliydi. Herkese gönül rahatlığıyla öneririm."
+                    </p>
+                </article>
+
+                <article class="pp-testi-card">
+                    <div class="pp-testi-header">
+                        <span class="pp-testi-avatar" aria-hidden="true"><i class="fa-solid fa-cat"></i></span>
+                        <div>
+                            <div class="pp-testi-author">DENİZ &amp; KARAMEL</div>
+                            <div class="pp-testi-stars">★★★★★</div>
+                        </div>
+                    </div>
+                    <p class="pp-testi-quote">
+                        "Karamel klinikten çok sağlıklı ve huzurlu çıktı. Hekimler nazik ve özenliydi, tüm süreç boyunca kendini güvende hissetti. Kesinlikle tekrar geleceğiz."
+                    </p>
+                </article>
+
+                <article class="pp-testi-card">
+                    <div class="pp-testi-header">
+                        <span class="pp-testi-avatar" aria-hidden="true"><i class="fa-solid fa-paw"></i></span>
+                        <div>
+                            <div class="pp-testi-author">EMRE &amp; TEDDY</div>
+                            <div class="pp-testi-stars">★★★★★</div>
+                        </div>
+                    </div>
+                    <p class="pp-testi-quote">
+                        "Klinikteki ilgi ve yaklaşımdan çok memnun kaldık. Teddy gayet keyifliydi, ekip samimi ve profesyoneldi; her dostun ihtiyacına özenle vakit ayırıyorlar."
+                    </p>
+                </article>
+            </div>
+
+            <div class="pp-dots" id="ppTestiDots" role="tablist" aria-label="Kullanıcı Yorumları">
+                <button type="button" class="pp-dot pp-dot--active" data-page="0" aria-label="1. kullanıcı yorum grubu"></button>
+                <button type="button" class="pp-dot" data-page="1" aria-label="2. kullanıcı yorum grubu"></button>
+                <button type="button" class="pp-dot" data-page="2" aria-label="3. kullanıcı yorum grubu"></button>
+            </div>
+
+            <div class="pp-cta-stage">
+                <img src="~/images/dachshund-left.png"
+                     alt="Dachshund Köpek Ön Kısım"
+                     class="pp-dachshund pp-dachshund--left" />
+
+                <div class="pp-cta-center">
+                    <h2 class="pp-cta-title">
+                        RANDEVU ALMAYA<br />
+                        HAZIR MISINIZ?
+                    </h2>
+                    <p class="pp-cta-sub">
+                        İlk muayene randevunuzu bugün oluşturun<br />
+                        ve özel fırsatlarımızdan yararlanın
+                    </p>
+                </div>
+
+                <img src="~/images/dachshund-right.png"
+                     alt="Dachshund Köpek Arka Kısım ve Kuyruk"
+                     class="pp-dachshund pp-dachshund--right" />
+            </div>
+
+            <footer id="iletisim" class="pp-contact-footer">
+                <svg class="pp-footer-wave" viewBox="0 0 1440 72" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="
+                    M -40,56
+                    A 68,68 0 0,1 62,54
+                    A 76,76 0 0,1 186,52
+                    A 82,82 0 0,1 324,54
+                    A 74,74 0 0,1 454,52
+                    A 80,80 0 0,1 598,54
+                    A 76,76 0 0,1 734,52
+                    A 84,84 0 0,1 886,54
+                    A 74,74 0 0,1 1022,52
+                    A 82,82 0 0,1 1172,54
+                    A 76,76 0 0,1 1314,52
+                    A 74,74 0 0,1 1480,54
+                    L 1480,76
+                    L -40,76
+                    Z" fill="#FBF4EE"></path>
+                </svg>
+
+                <div class="pp-footer-sheet">
+                    <div class="pp-footer-grid">
+                        <div class="pp-footer-brand-col">
+                            <a class="pp-brand" asp-controller="Home" asp-action="Index">
+                                <img src="~/images/logo-paw.png" alt="The Paw Paw Logo" class="pp-brand-logo" />
+                                <span class="pp-brand-text" style="color: var(--pp-cta-red);">THE PAW PAW</span>
+                            </a>
+
+                            <p class="pp-footer-desc">
+                                Kedi, köpek ve patili dostlarımız için stresiz, modern ve şefkatli veteriner kliniği. Pazartesi–Cuma 09:00 – 18:00 hizmet veriyoruz.
+                            </p>
+
+                            <div class="pp-footer-meta">
+                                <div class="pp-footer-meta-item">
+                                    <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                                    <span>Sakarya Veteriner Kliniği: Adapazarı, Sakarya · İstanbul Veteriner Kliniği: Kadıköy, İstanbul</span>
+                                </div>
+                                <div class="pp-footer-meta-item">
+                                    <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                                    <span>Sakarya: 0264 111 11 11 (sakarya@vetclinic.com) · İstanbul: 0216 222 22 22 (istanbul@vetclinic.com)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pp-footer-links-col">
+                            <a asp-controller="Home" asp-action="Index" asp-fragment="hizmetler" class="pp-footer-link">Hizmetler</a>
+                            <a asp-controller="Home" asp-action="Index" asp-fragment="neden-bizi-secmelisiniz" class="pp-footer-link">Hakkımızda</a>
+                            <a asp-controller="Home" asp-action="Index" asp-fragment="ppTestimonials" class="pp-footer-link">Yorumlar</a>
+                            <a asp-controller="Account" asp-action="Login" class="pp-footer-link">Portalım</a>
+                        </div>
+
+                        <div class="pp-footer-links-col">
+                            <a asp-controller="Appointment" asp-action="Index" class="pp-footer-link">Randevu Al</a>
+                            <a asp-controller="Home" asp-action="Index" asp-fragment="neden-bizi-secmelisiniz" class="pp-footer-link">Klinik Standartları</a>
+                            <a asp-controller="Home" asp-action="Privacy" class="pp-footer-link">Gizlilik Politikası</a>
+                        </div>
+
+                        <div class="pp-footer-social-col">
+                            <div class="pp-footer-social-title">SOSYAL MEDYADA BİZ</div>
+                            <div class="pp-footer-social-btns">
+                                <a href="#iletisim" class="pp-social-pill">INSTAGRAM</a>
+                                <a href="#iletisim" class="pp-social-pill">FACEBOOK</a>
+                                <a href="#iletisim" class="pp-social-pill">YOUTUBE</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pp-footer-bottom">
+                        <span>© @DateTime.Now.Year The Paw Paw Veteriner Kliniği. Tüm hakları saklıdır.</span>
+                        <span>Sakarya · İstanbul · Kedi &amp; Köpek Bakımı</span>
+                    </div>
+                </div>
+            </footer>
+        </section>
+
+    </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            document.querySelectorAll('#ppServiceList .pp-service-row').forEach(function (row) {
+                row.addEventListener('click', function (e) {
+                    var target = e.target instanceof HTMLElement ? e.target : null;
+                    if (target && target.closest('a')) return;
+
+                    document.querySelectorAll('#ppServiceList .pp-service-row').forEach(function (r) {
+                        r.classList.remove('pp-service-row--active');
+                    });
+                    row.classList.add('pp-service-row--active');
+                });
+            });
+
+            var pages = [
+                [
+                    {
+                        iconHtml: '<i class="fa-solid fa-dog"></i>',
+                        author: 'SELİN & MİLO',
+                        quote: '"Milo muayeneden sonra çok sakin ve mutluydu. Ekip son derece ilgiliydi ve hayvanlara gerçekten değer verdikleri belliydi. Herkese gönül rahatlığıyla öneririm."'
+                    },
+                    {
+                        iconHtml: '<i class="fa-solid fa-cat"></i>',
+                        author: 'DENİZ & KARAMEL',
+                        quote: '"Karamel klinikten çok sağlıklı ve huzurlu çıktı. Hekimler nazik ve özenliydi, tüm süreç boyunca kendini güvende hissetti. Kesinlikle tekrar geleceğiz."'
+                    },
+                    {
+                        iconHtml: '<i class="fa-solid fa-paw"></i>',
+                        author: 'EMRE & TEDDY',
+                        quote: '"Klinikteki ilgi ve yaklaşımdan çok memnun kaldık. Teddy gayet keyifliydi, ekip samimi ve profesyoneldi; her dostun ihtiyacına özenle vakit ayırıyorlar."'
+                    }
+                ],
+                [
+                    {
+                        iconHtml: '<i class="fa-solid fa-dog"></i>',
+                        author: 'ZEYNEP & LUNA',
+                        quote: '"Aşı takvimimiz ve genel kontrollerimiz düzenli ilerliyor. Luna muayene sırasında hiç tedirgin olmuyor, hekimlerin sakin yaklaşımı büyük güven veriyor."'
+                    },
+                    {
+                        iconHtml: '<i class="fa-solid fa-fish"></i>',
+                        author: 'MERT & KÖPÜK',
+                        quote: '"Akvaryum ve su kalitesi danışmanlığında aradığımız tüm yönlendirmeleri aldık. Köpük için önerilen bakım adımları çok net ve işe yarar oldu."'
+                    },
+                    {
+                        iconHtml: '<i class="fa-solid fa-cat"></i>',
+                        author: 'ECE & TARÇIN',
+                        quote: '"Randevu saatinde hiç beklemeden içeri alındık. Tarçın hem muayenede hem tırnak/tüy bakımında gayet rahattı."'
+                    }
+                ],
+                [
+                    {
+                        iconHtml: '<i class="fa-solid fa-paw"></i>',
+                        author: 'BURAK & FINDIK',
+                        quote: '"Kısırlaştırma sürecinde her aşamada detaylı bilgilendirildik. Fındık eve geldikten sonra da kontrol aramalarıyla yakından ilgilenildi."'
+                    },
+                    {
+                        iconHtml: '<i class="fa-solid fa-cat"></i>',
+                        author: 'AYŞE & GÖLGE',
+                        quote: '"Kediler için sakin ve özenli bir ortam sunuluyor. Gölge klinik ziyaretlerinde hiç strese girmiyor, ekibe çok teşekkür ederiz."'
+                    },
+                    {
+                        iconHtml: '<i class="fa-solid fa-fish"></i>',
+                        author: 'KAYA & MAVİ',
+                        quote: '"Hem beslenme önerilerinde hem rutin kontrolde aynı özeni gördük. Mavi için her sorumuza hızlı ve anlaşılır yanıt buluyoruz."'
+                    }
+                ]
+            ];
+
+            var container = document.getElementById('ppTestimonials');
+            var dots = document.querySelectorAll('#ppTestiDots .pp-dot');
+            if (!container || !dots.length) return;
+
+            var cards = container.querySelectorAll('.pp-testi-card');
+
+            dots.forEach(function (dot) {
+                dot.addEventListener('click', function () {
+                    var pageAttr = dot.getAttribute('data-page');
+                    var pageIndex = pageAttr ? parseInt(pageAttr, 10) : 0;
+                    var items = pages[pageIndex];
+                    if (!items) return;
+
+                    dots.forEach(function (d) { d.classList.remove('pp-dot--active'); });
+                    dot.classList.add('pp-dot--active');
+
+                    cards.forEach(function (card, idx) {
+                        var item = items[idx];
+                        if (!item) return;
+
+                        var avatarEl = card.querySelector('.pp-testi-avatar');
+                        var authorEl = card.querySelector('.pp-testi-author');
+                        var quoteEl = card.querySelector('.pp-testi-quote');
+
+                        if (avatarEl) avatarEl.innerHTML = item.iconHtml;
+                        if (authorEl) authorEl.textContent = item.author;
+                        if (quoteEl) quoteEl.textContent = item.quote;
+                    });
+                });
+            });
+        })();
+    </script>
+}

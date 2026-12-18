@@ -1,0 +1,192 @@
+﻿@model VetClinic.Core.Entities.Appointment
+
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    ViewData["FullWidth"] = true;
+    var turkeyTimeZone =
+        TimeZoneInfo.FindSystemTimeZoneById("Turkey Standard Time");
+    var localStart = TimeZoneInfo.ConvertTimeFromUtc(
+        DateTime.SpecifyKind(Model.StartDateTime, DateTimeKind.Utc),
+        turkeyTimeZone);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
+
+<div class="pp-page-bg">
+    <div class="pp-sheet-wrap">
+        <section class="pp-panel pp-hero">
+            <partial name="_MemberTopbar" />
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                <div>
+                    <span class="pp-chip-badge lh-1 py-2 mb-2" style="background-color: var(--pp-accent-yellow);">
+                        <span class="pp-chip-dot"></span>
+                        <span>RANDEVU KAYDI</span>
+                    </span>
+                    <h1 class="pp-why-heading text-start fs-1">RANDEVU DETAYI</h1>
+                    <p class="pp-why-card-text mt-1">
+                        Randevu zamanlamasını, klinik/hekim bilgilerini, muayene notlarını ve iptal seçeneklerini buradan inceleyebilirsiniz.
+                    </p>
+                </div>
+            </div>
+
+            <div class="pp-why-card p-0 overflow-hidden" style="background-color: var(--pp-card-cream); border: 2px solid var(--pp-cta-red);">
+                <!-- Canlı Bordo Üst Başlık Şeridi -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-4 py-3"
+                     style="background-color: var(--pp-cta-red); color: var(--pp-white);">
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+                        <span class="pp-why-card-title fs-4 mb-0" style="color: var(--pp-white);">
+                            @(Model.Pet?.Name ?? "Randevu")
+                        </span>
+                        @if (!string.IsNullOrEmpty(Model.Pet?.Species))
+                        {
+                            <span class="pp-chip-badge lh-1 py-2" style="background-color: var(--pp-accent-yellow); border-color: var(--pp-ink);">
+                                <span class="pp-chip-dot"></span>
+                                <span>@Model.Pet.Species</span>
+                            </span>
+                        }
+                        <span class="small fw-semibold" style="color: var(--pp-card-cream);">
+                            &bull; @localStart.ToString("dd.MM.yyyy HH:mm")
+                        </span>
+                    </div>
+
+                    <div>
+                        @switch (Model.Status)
+                        {
+                            case VetClinic.Core.Enums.AppointmentStatus.Pending:
+                                <span class="pp-chip-badge lh-1 py-2" style="background-color: var(--pp-accent-yellow);">Bekliyor</span>
+                                break;
+                            case VetClinic.Core.Enums.AppointmentStatus.Approved:
+                                <span class="pp-chip-badge lh-1 py-2" style="background-color: var(--pp-white);">Onaylandı</span>
+                                break;
+                            case VetClinic.Core.Enums.AppointmentStatus.Rejected:
+                                <span class="pp-chip-badge lh-1 py-2" style="background-color: var(--pp-panel-bg);">Reddedildi</span>
+                                break;
+                            case VetClinic.Core.Enums.AppointmentStatus.Completed:
+                                <span class="pp-chip-badge lh-1 py-2" style="background-color: var(--pp-accent-yellow);">Tamamlandı</span>
+                                break;
+                            case VetClinic.Core.Enums.AppointmentStatus.Cancelled:
+                                <span class="pp-chip-badge lh-1 py-2" style="background-color: var(--pp-card-cream);">İptal Edildi</span>
+                                break;
+                        }
+                    </div>
+                </div>
+
+                <!-- Renkli Bilgi Kutuları -->
+                <div class="p-4">
+                    <div class="row g-3">
+                        <div class="col-sm-6 col-md-4">
+                            <div class="p-3 rounded-4 h-100" style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.35);">
+                                <div class="small text-uppercase fw-bold mb-1" style="color: var(--pp-cta-red);">Hayvan</div>
+                                <div class="fw-bold" style="color: var(--pp-ink);">@Model.Pet?.Name (@Model.Pet?.Species)</div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 col-md-4">
+                            <div class="p-3 rounded-4 h-100" style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.35);">
+                                <div class="small text-uppercase fw-bold mb-1" style="color: var(--pp-cta-red);">Veteriner</div>
+                                <div class="fw-bold" style="color: var(--pp-ink);">@(Model.Veterinarian?.User?.FullName ?? "-")</div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 col-md-4">
+                            <div class="p-3 rounded-4 h-100" style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.35);">
+                                <div class="small text-uppercase fw-bold mb-1" style="color: var(--pp-cta-red);">Klinik</div>
+                                <div class="fw-bold" style="color: var(--pp-ink);">@(Model.Clinic?.Name ?? "-")</div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 col-md-4">
+                            <div class="p-3 rounded-4 h-100" style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.35);">
+                                <div class="small text-uppercase fw-bold mb-1" style="color: var(--pp-cta-red);">Hizmet</div>
+                                <div class="fw-bold" style="color: var(--pp-ink);">@(Model.Service?.Name ?? "-")</div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 col-md-3">
+                            <div class="p-3 rounded-4 h-100" style="background-color: var(--pp-panel-bg); border: 1.5px solid rgba(139, 45, 30, 0.4);">
+                                <div class="small text-uppercase fw-bold mb-1" style="color: var(--pp-cta-red);">Tarih / Saat</div>
+                                <div class="fw-bold" style="color: var(--pp-ink);">@localStart.ToString("dd.MM.yyyy HH:mm")</div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 col-md-2">
+                            <div class="p-3 rounded-4 h-100" style="background-color: var(--pp-panel-bg); border: 1.5px solid rgba(139, 45, 30, 0.4);">
+                                <div class="small text-uppercase fw-bold mb-1" style="color: var(--pp-cta-red);">Süre</div>
+                                <div class="fw-bold" style="color: var(--pp-ink);">@Model.DurationMinutes dakika</div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 col-md-3">
+                            <div class="p-3 rounded-4 h-100" style="background-color: var(--pp-accent-yellow); border: 1.5px solid var(--pp-cta-red);">
+                                <div class="small text-uppercase fw-bold mb-1" style="color: var(--pp-ink-soft);">Fiyat</div>
+                                <div class="fw-bold fs-6" style="color: var(--pp-cta-red);">
+                                    @Model.Price.ToString("C", new System.Globalization.CultureInfo("tr-TR"))
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(Model.RejectionReason))
+                        {
+                            <div class="col-12">
+                                <div class="p-3 rounded-4" style="background-color: var(--pp-white); border: 1.5px solid var(--pp-cta-red);">
+                                    <div class="small text-uppercase fw-bold mb-1" style="color: var(--pp-cta-red);">Red Nedeni</div>
+                                    <div class="fw-bold" style="color: var(--pp-cta-red);">@Model.RejectionReason</div>
+                                </div>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.CancellationReason))
+                        {
+                            <div class="col-12">
+                                <div class="p-3 rounded-4" style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.35);">
+                                    <div class="small text-uppercase fw-bold mb-1" style="color: var(--pp-cta-red);">İptal Nedeni</div>
+                                    <div class="fw-bold" style="color: var(--pp-ink);">@Model.CancellationReason</div>
+                                </div>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.ExaminationNote))
+                        {
+                            <div class="col-12">
+                                <div class="p-3 rounded-4" style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.35);">
+                                    <div class="small text-uppercase fw-bold mb-1" style="color: var(--pp-cta-red);">Muayene Notu</div>
+                                    <div class="fw-bold" style="color: var(--pp-ink); white-space: pre-line;">@Model.ExaminationNote</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    @if (Model.Status == VetClinic.Core.Enums.AppointmentStatus.Pending ||
+                         Model.Status == VetClinic.Core.Enums.AppointmentStatus.Approved)
+                    {
+                        <hr class="my-4" style="border-color: rgba(139, 45, 30, 0.25);" />
+
+                        <form asp-action="Cancel" asp-route-id="@Model.Id" method="post">
+                            <div class="d-flex flex-wrap align-items-center gap-2" style="max-width: 520px;">
+                                <input type="text" name="cancellationReason" class="form-control flex-grow-1"
+                                       style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.45); border-radius: 12px;"
+                                       placeholder="İptal nedeni (isteğe bağlı)" />
+                                <button type="submit" class="pp-pill-btn pp-pill-btn--sm border-0 px-4 py-2"
+                                        onclick="return confirm('Randevuyu iptal etmek istediğinize emin misiniz?')">
+                                    İptal Et
+                                </button>
+                            </div>
+                        </form>
+                    }
+
+                    <hr class="my-4" style="border-color: rgba(139, 45, 30, 0.25);" />
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-action="Index" class="pp-chip-badge lh-1 py-2 text-decoration-none px-4"
+                           style="background-color: var(--pp-white);">
+                            <i class="bi bi-arrow-left me-1"></i> Geri Dön
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>

@@ -5,6 +5,7 @@ using VetClinic.Services.Interfaces;
 
 namespace VetClinic.Services.Implementations;
 
+// Randevu oluşturma, çakışma/çalışma saati kontrolü ve durum geçişlerini yönetir.
 public class AppointmentService : IAppointmentService
 {
     private readonly IUnitOfWork _unitOfWork;
@@ -128,6 +129,7 @@ public class AppointmentService : IAppointmentService
         return appointment;
     }
 
+    // Rol ve sahiplik kontrolü yaparak yeni randevu kaydı oluşturur.
     public async Task<Appointment> CreateAsync(
         Appointment appointment, string userId, string role)
     {
@@ -247,6 +249,7 @@ public class AppointmentService : IAppointmentService
         return appointment;
     }
 
+    // İzinli durum geçişlerini doğrular ve iptal/red gerekçesini kaydeder.
     public async Task UpdateStatusAsync(
         int id,
         AppointmentStatus status,
@@ -328,6 +331,7 @@ public class AppointmentService : IAppointmentService
         await _unitOfWork.SaveChangesAsync();
     }
 
+    // Çalışma saatleri ve mevcut randevulara göre uygun UTC/yerel slotları üretir.
     public async Task<IEnumerable<DateTime>> GetAvailableSlotsAsync(
         int veterinarianId, int serviceId, DateOnly date)
     {

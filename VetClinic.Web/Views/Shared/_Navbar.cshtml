@@ -1,0 +1,48 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var isAccountPage = string.Equals(currentController, "Account", StringComparison.OrdinalIgnoreCase);
+}
+
+<header class="pp-topbar">
+    <a class="pp-brand" asp-area="" asp-controller="Home" asp-action="Index">
+        <img src="~/images/logo-paw.png" alt="The Paw Paw Logo" class="pp-brand-logo" />
+        <span class="pp-brand-text" style="color: var(--pp-cta-red);">THE PAW PAW</span>
+    </a>
+
+    <nav class="pp-nav" aria-label="Ana Menü">
+        <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="hizmetler" class="pp-nav-link" style="color: var(--pp-cta-red);">Hizmetler</a>
+        <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="neden-bizi-secmelisiniz" class="pp-nav-link" style="color: var(--pp-cta-red);">Hakkımızda</a>
+        <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="iletisim" class="pp-nav-link" style="color: var(--pp-cta-red);">İletişim</a>
+    </nav>
+
+    <div class="pp-nav-actions">
+        @if (isAccountPage && string.Equals(currentAction, "Login", StringComparison.OrdinalIgnoreCase))
+        {
+            <a class="pp-pill-btn pp-pill-btn--sm" asp-area="" asp-controller="Account" asp-action="Register">KAYIT OL</a>
+        }
+        else if (isAccountPage && string.Equals(currentAction, "Register", StringComparison.OrdinalIgnoreCase))
+        {
+            <a class="pp-pill-btn pp-pill-btn--sm" asp-area="" asp-controller="Account" asp-action="Login">GİRİŞ YAP</a>
+        }
+        else if (User?.Identity?.IsAuthenticated == true)
+        {
+            if (User.IsInRole("Admin"))
+            {
+                <a class="pp-pill-btn pp-pill-btn--sm" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin Paneli</a>
+            }
+            else if (User.IsInRole("Veterinarian"))
+            {
+                <a class="pp-pill-btn pp-pill-btn--sm" asp-area="Veterinarian" asp-controller="Appointment" asp-action="Index">Hekim Paneli</a>
+            }
+            else
+            {
+                <a class="pp-pill-btn pp-pill-btn--sm" asp-area="Member" asp-controller="Pet" asp-action="Index">Portalım</a>
+            }
+        }
+        else
+        {
+            <a class="pp-pill-btn pp-pill-btn--sm" asp-area="" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+        }
+    </div>
+</header>

@@ -89,7 +89,17 @@ public class VeterinarianRepository : IVeterinarianRepository
         });
         await _context.VeterinarianSpecializations.AddRangeAsync(newSpecializations);
     }
-
+    public async Task<IEnumerable<Veterinarian>> GetAllActiveByServiceIdAsync(int serviceId)
+    {
+        // Join tablosu üzerinden SQL tarafında filtreler; N+1 hizmet sorgusunu önler.
+        return await _context.Veterinarians
+            .AsNoTracking()
+            .Include(v => v.User)
+            .Include(v => v.Clinic)
+            .Where(v => v.IsActive &&
+                        v.VeterinarianServices.Any(vs => vs.ServiceId == serviceId && vs.IsActive))
+            .ToListAsync();
+    }
     public async Task UpdateServicesAsync(int veterinarianId, IEnumerable<int> serviceIds)
     {
         // Mevcut hizmetleri sil

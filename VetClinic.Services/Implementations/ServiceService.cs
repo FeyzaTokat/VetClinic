@@ -4,6 +4,7 @@ using VetClinic.Services.Interfaces;
 
 namespace VetClinic.Services.Implementations;
 
+// Klinik hizmet katalogunu ve veteriner-hizmet sorgularını yönetir.
 public class ServiceService : IServiceService
 {
     private readonly IUnitOfWork _unitOfWork;
@@ -42,6 +43,7 @@ public class ServiceService : IServiceService
         await _unitOfWork.SaveChangesAsync();
     }
 
+    // Geçmiş randevu bağını korumak için hizmeti pasife alır.
     public async Task DeleteAsync(int id)
     {
         var service = await _unitOfWork.Services.GetByIdAsync(id)

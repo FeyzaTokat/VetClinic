@@ -4,6 +4,7 @@ using VetClinic.Services.Interfaces;
 
 namespace VetClinic.Services.Implementations;
 
+// Veteriner uzmanlık alanlarını yönetir.
 public class SpecializationService : ISpecializationService
 {
     private readonly IUnitOfWork _unitOfWork;

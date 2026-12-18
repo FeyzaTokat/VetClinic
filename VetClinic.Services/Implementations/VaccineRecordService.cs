@@ -4,6 +4,7 @@ using VetClinic.Services.Interfaces;
 
 namespace VetClinic.Services.Implementations;
 
+// Aşı kayıtlarında sahiplik ve doz tarihi sırası doğrulamasını yapar.
 public class VaccineRecordService : IVaccineRecordService
 {
     private readonly IUnitOfWork _unitOfWork;

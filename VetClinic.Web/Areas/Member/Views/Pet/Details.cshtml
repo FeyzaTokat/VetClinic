@@ -1,0 +1,158 @@
+﻿@model VetClinic.Core.Entities.Pet
+
+@{
+    ViewData["Title"] = $"{Model.Name} Detayı";
+    ViewData["FullWidth"] = true;
+    var yas = Model.BirthDate.HasValue
+        ? Math.Max(0, DateTime.Today.Year - Model.BirthDate.Value.ToDateTime(TimeOnly.MinValue).Year)
+        : (int?)null;
+    var yasKiloText = (yas.HasValue ? $"{yas} Yaş" : "-") + (Model.Weight != null ? $" · {Model.Weight} kg" : "");
+    var asiSayisi = Model.VaccineRecords?.Count() ?? 0;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
+
+<div class="pp-page-bg">
+    <div class="pp-sheet-wrap">
+        <section class="pp-panel pp-hero">
+            <partial name="_MemberTopbar" />
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                <div>
+                    <span class="pp-chip-badge mb-2">
+                        <span class="pp-chip-dot"></span>
+                        <span>ÜYE PORTALI · @User.Identity?.Name</span>
+                    </span>
+                    <h1 class="pp-why-heading text-start fs-1">@Model.Name DETAYI</h1>
+                    <p class="pp-why-card-text mt-1">
+                        Evcil dostunuzun profil bilgilerini ve geçmiş/yaklaşan aşı kayıtlarını buradan inceleyebilirsiniz.
+                    </p>
+                </div>
+
+                <a asp-action="Index" class="pp-pill-btn pp-pill-btn--sm px-4 py-2">
+                    <i class="bi bi-arrow-left me-1"></i> HAYVANLARIMA DÖN
+                </a>
+            </div>
+
+            <div class="pp-why-card pp-auth-card mb-4">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                    <span class="pp-chip-badge">
+                        <span class="pp-chip-dot"></span>
+                        <span>@Model.Species @(string.IsNullOrEmpty(Model.Breed) ? "" : "· " + Model.Breed)</span>
+                    </span>
+                    <span class="small fw-semibold">@(Model.IsActive ? "Aktif Kayıt" : "Pasif Kayıt")</span>
+                </div>
+
+                <h2 class="pp-why-card-title fs-3 mt-1">@Model.Name Detayı</h2>
+
+                <div class="row g-3 my-3 p-3 rounded-3" style="background-color: rgba(255, 253, 251, 0.12);">
+                    <div class="col-6 col-md-3">
+                        <div class="small opacity-75">Yaş / Kilo</div>
+                        <div class="fw-bold">@yasKiloText</div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="small opacity-75">Tür</div>
+                        <div class="fw-bold">@Model.Species</div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="small opacity-75">Irk</div>
+                        <div class="fw-bold">@(string.IsNullOrEmpty(Model.Breed) ? "-" : Model.Breed)</div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="small opacity-75">Doğum Tarihi</div>
+                        <div class="fw-bold">@(Model.BirthDate?.ToString("dd.MM.yyyy") ?? "-")</div>
+                    </div>
+                </div>
+
+                @if (Model.VaccineRecords?.Any() == true)
+                {
+                    var sonAsi = Model.VaccineRecords.OrderByDescending(v => v.AdministeredDate).First();
+                    <div class="small fw-bold text-uppercase opacity-75 mb-1">Son Aşı Kaydı</div>
+                    <p class="small mb-3">
+                        @sonAsi.VaccineName · @sonAsi.AdministeredDate.ToString("dd.MM.yyyy")
+                        @(string.IsNullOrEmpty(sonAsi.Notes) ? "" : " — " + sonAsi.Notes)
+                    </p>
+                }
+
+                <hr />
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-controller="VaccineRecord" asp-action="Create" asp-route-petId="@Model.Id"
+                       class="pp-pill-btn pp-pill-btn--sm px-3 py-2"
+                       style="background-color: var(--pp-accent-yellow); color: var(--pp-ink);">
+                        <i class="bi bi-plus-lg me-1"></i> Aşı Kaydı Ekle
+                    </a>
+                    <a asp-controller="Appointment" asp-action="Book" asp-route-petId="@Model.Id"
+                       class="pp-pill-btn pp-pill-btn--sm px-3 py-2">
+                        Bu Dostumuz İçin Randevu Al
+                    </a>
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="pp-chip-badge text-decoration-none px-3 py-2">
+                        <i class="bi bi-pencil me-1"></i> Düzenle
+                    </a>
+                    <a asp-action="Index" class="pp-chip-badge text-decoration-none px-3 py-2">
+                        Geri Dön
+                    </a>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <h3 class="pp-why-card-title fs-4 mb-0">Aşı Kayıtları (@asiSayisi)</h3>
+                <a asp-controller="VaccineRecord" asp-action="Create" asp-route-petId="@Model.Id" class="pp-pill-btn pp-pill-btn--sm px-3 py-2">
+                    <i class="bi bi-plus-lg me-1"></i> YENİ AŞI EKLE
+                </a>
+            </div>
+
+            @if (Model.VaccineRecords?.Any() == true)
+            {
+                <div class="table-responsive">
+                    <table class="pp-portal-table">
+                        <thead>
+                            <tr>
+                                <th>Aşı Adı</th>
+                                <th>Uygulama Tarihi</th>
+                                <th>Sonraki Doz</th>
+                                <th>Notlar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var vaccine in Model.VaccineRecords.OrderByDescending(v => v.AdministeredDate))
+                            {
+                                <tr>
+                                    <td class="fw-bold">@vaccine.VaccineName</td>
+                                    <td>@vaccine.AdministeredDate.ToString("dd.MM.yyyy")</td>
+                                    <td>
+                                        @if (vaccine.NextDoseDate.HasValue)
+                                        {
+                                            @vaccine.NextDoseDate.Value.ToString("dd.MM.yyyy")
+                                            if (vaccine.NextDoseDate <= DateOnly.FromDateTime(DateTime.Today))
+                                            {
+                                                <span class="pp-chip-badge ms-1" style="background-color: var(--pp-cta-red); color: var(--pp-white);">Vadesi Geçti</span>
+                                            }
+                                            else if (vaccine.NextDoseDate <= DateOnly.FromDateTime(DateTime.Today.AddDays(30)))
+                                            {
+                                                <span class="pp-chip-badge ms-1" style="background-color: var(--pp-accent-yellow);">Yaklaşıyor</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="opacity-50">-</span>
+                                        }
+                                    </td>
+                                    <td>@(vaccine.Notes ?? "-")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="pp-why-card text-center py-4">
+                    <p class="pp-why-card-text mb-0">Henüz aşı kaydı yok.</p>
+                </div>
+            }
+        </section>
+    </div>
+</div>

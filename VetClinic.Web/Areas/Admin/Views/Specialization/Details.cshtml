@@ -2,30 +2,75 @@
 
 @{
     ViewData["Title"] = "Uzmanlık Alanı Detayı";
+    ViewData["FullWidth"] = true;
 }
 
-<h2>Uzmanlık Alanı Detayı</h2>
-<hr />
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
 
-<dl class="row">
-    <dt class="col-sm-3">Uzmanlık Alanı</dt>
-    <dd class="col-sm-9">@Model.Name</dd>
+<div class="pp-page-bg">
+    <div class="pp-sheet-wrap">
+        <section class="pp-panel pp-hero">
+            <partial name="~/Areas/Admin/Views/Shared/_AdminTopbar.cshtml" />
 
-    <dt class="col-sm-3">Durum</dt>
-    <dd class="col-sm-9">
-        @if (Model.IsActive)
-        {
-            <span class="badge bg-success">Aktif</span>
-        }
-        else
-        {
-            <span class="badge bg-secondary">Pasif</span>
-        }
-    </dd>
-</dl>
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                <div>
+                    <span class="pp-chip-badge lh-1 py-2 mb-2" style="background-color: var(--pp-accent-yellow);">
+                        <span class="pp-chip-dot"></span>
+                        <span>UZMANLIK KAYDI</span>
+                    </span>
+                    <h1 class="pp-why-heading text-start fs-1">UZMANLIK ALANI DETAYI</h1>
+                </div>
+            </div>
 
-<a asp-action="Edit" asp-route-id="@Model.Id"
-   class="btn btn-warning">Düzenle</a>
+            <div class="pp-why-card p-0 overflow-hidden" style="background-color: var(--pp-card-cream); border: 2px solid var(--pp-cta-red);">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-4 py-3"
+                     style="background-color: var(--pp-cta-red); color: var(--pp-white);">
+                    <span class="pp-why-card-title fs-4 mb-0" style="color: var(--pp-white);">@Model.Name</span>
+                    <div>
+                        @if (Model.IsActive)
+                        {
+                            <span class="pp-chip-badge lh-1 py-2" style="background-color: var(--pp-accent-yellow);">Aktif</span>
+                        }
+                        else
+                        {
+                            <span class="pp-chip-badge lh-1 py-2" style="background-color: var(--pp-card-cream);">Pasif</span>
+                        }
+                    </div>
+                </div>
 
-<a asp-action="Index"
-   class="btn btn-secondary">Geri Dön</a>
+                <div class="p-4 p-md-5">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-4 h-100" style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.35);">
+                                <div class="small text-uppercase fw-bold mb-1" style="color: var(--pp-cta-red);">Uzmanlık Alanı</div>
+                                <div class="fw-bold" style="color: var(--pp-ink);">@Model.Name</div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-4 h-100" style="background-color: var(--pp-accent-yellow); border: 1.5px solid var(--pp-cta-red);">
+                                <div class="small text-uppercase fw-bold mb-1" style="color: var(--pp-ink-soft);">Durum</div>
+                                <div class="fw-bold" style="color: var(--pp-ink);">@(Model.IsActive ? "Aktif" : "Pasif")</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" style="border-color: rgba(139, 45, 30, 0.25);" />
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="pp-chip-badge lh-1 py-2 text-decoration-none px-4"
+                           style="background-color: var(--pp-accent-yellow);">
+                            <i class="fa-solid fa-pen me-1" aria-hidden="true"></i> Düzenle
+                        </a>
+                        <a asp-action="Index" class="pp-chip-badge lh-1 py-2 text-decoration-none px-4"
+                           style="background-color: var(--pp-white);">
+                            Geri Dön
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>

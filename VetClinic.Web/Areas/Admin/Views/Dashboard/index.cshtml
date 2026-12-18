@@ -1,95 +1,614 @@
-﻿@{
-    ViewData["Title"] = "Admin Dashboard";
+﻿@using System.Globalization
+@using VetClinic.Core.Entities
+@using VetClinic.Core.Enums
+
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+    ViewData["FullWidth"] = true;
+    var turkeyTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Turkey Standard Time");
+
+    int totalPets = ViewBag.TotalPets ?? 0;
+    int catCount = ViewBag.CatCount ?? 0;
+    int dogCount = ViewBag.DogCount ?? 0;
+    int otherPetCount = ViewBag.OtherPetCount ?? 0;
+
+    int catPercent = ViewBag.CatPercent ?? 0;
+    int dogPercent = ViewBag.DogPercent ?? 0;
+    int otherPercent = ViewBag.OtherPercent ?? 0;
+    int appointmentRate = ViewBag.AppointmentSuccessRate ?? 0;
+
+    int totalAppointments = ViewBag.TotalAppointments ?? 0;
+    int pendingAppointments = ViewBag.PendingAppointments ?? 0;
+    int approvedAppointments = ViewBag.ApprovedAppointments ?? 0;
+    int completedAppointments = ViewBag.CompletedAppointments ?? 0;
+    int totalVeterinarians = ViewBag.TotalVeterinarians ?? 0;
+    int totalClinics = ViewBag.TotalClinics ?? 0;
+    int totalServices = ViewBag.TotalServices ?? 0;
+    int totalUsers = ViewBag.TotalUsers ?? 0;
+    decimal totalRevenue = ViewBag.TotalRevenue ?? 0m;
+
+    var recentPets = ViewBag.RecentPets as List<Pet> ?? new List<Pet>();
+    var recentAppointments = ViewBag.RecentAppointments as List<Appointment> ?? new List<Appointment>();
+
+    // SVG Halka Çevresi (r = 42 -> 2 * pi * 42 = 263.89)
+    double c = 263.89;
+    double catLen = c * catPercent / 100.0;
+    double dogLen = c * dogPercent / 100.0;
+    double otherLen = c * otherPercent / 100.0;
+
+    double dogOffset = -catLen;
+    double otherOffset = -(catLen + dogLen);
+    double rateLen = c * appointmentRate / 100.0;
 }
 
-<h2 class="mb-4">Admin Dashboard</h2>
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
 
-<div class="row">
-    <div class="col-md-3 mb-3">
-        <div class="card text-white bg-primary">
-            <div class="card-body">
-                <h5 class="card-title">Klinikler</h5>
-                <h2>@ViewBag.TotalClinics</h2>
+<div class="pp-page-bg">
+    <div class="pp-sheet-wrap">
+        <section class="pp-panel pp-hero">
+            <partial name="~/Areas/Admin/Views/Shared/_AdminTopbar.cshtml" />
+
+            <!-- Üst Kontrol Merkezi Kartı -->
+            <div class="pp-why-card p-4 mb-4" style="background-color: var(--pp-card-cream); border: 2px solid var(--pp-cta-red);">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+                    <div>
+                        <div class="small text-uppercase fw-bold mb-1" style="color: var(--pp-ink-soft); letter-spacing: 0.04em;">
+                            YÖNETİCİ KONTROL MERKEZİ · THE PAW PAW
+                        </div>
+                        <h1 class="pp-why-heading text-start fs-3 mb-0">
+                            Klinik Yönetimi — @User.Identity?.Name
+                        </h1>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-area="Admin" asp-controller="Veterinarian" asp-action="Create"
+                           class="pp-chip-badge lh-1 py-2 px-3 text-decoration-none"
+                           style="background-color: var(--pp-accent-yellow);">
+                            <i class="bi bi-plus-lg"></i> HEKİM EKLE
+                        </a>
+                        <a asp-area="Admin" asp-controller="Clinic" asp-action="Create"
+                           class="pp-pill-btn pp-pill-btn--sm px-3 py-2">
+                            <i class="bi bi-plus-lg me-1"></i> KLİNİK EKLE
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 4 Özet Kutu -->
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-xl-3">
+                        <a asp-area="Admin" asp-controller="Appointment" asp-action="Index" class="text-decoration-none d-block h-100">
+                            <div class="p-3 rounded-4 h-100" style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.35);">
+                                <div class="small fw-semibold mb-1" style="color: var(--pp-ink-soft);">Toplam Randevu</div>
+                                <div class="fs-2 fw-bold" style="color: var(--pp-cta-red); line-height: 1.1;">@totalAppointments</div>
+                                <div class="small mt-1" style="color: var(--pp-ink-soft);">@approvedAppointments Onaylı &bull; @completedAppointments Tamamlanan</div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <a asp-area="Admin" asp-controller="Appointment" asp-action="Index" class="text-decoration-none d-block h-100">
+                            <div class="p-3 rounded-4 h-100" style="background-color: var(--pp-accent-yellow); border: 1.5px solid var(--pp-cta-red);">
+                                <div class="small fw-bold mb-1" style="color: var(--pp-ink);">Onay Bekleyen</div>
+                                <div class="fs-2 fw-bold" style="color: var(--pp-cta-red); line-height: 1.1;">@pendingAppointments</div>
+                                <div class="small mt-1" style="color: var(--pp-ink-soft);">İncelenmeyi bekleyen talep</div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <a asp-area="Admin" asp-controller="Veterinarian" asp-action="Index" class="text-decoration-none d-block h-100">
+                            <div class="p-3 rounded-4 h-100" style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.35);">
+                                <div class="small fw-semibold mb-1" style="color: var(--pp-ink-soft);">Aktif Hekimler</div>
+                                <div class="fs-2 fw-bold" style="color: var(--pp-cta-red); line-height: 1.1;">@totalVeterinarians</div>
+                                <div class="small mt-1" style="color: var(--pp-ink-soft);">@totalServices Aktif Hizmet</div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <a asp-area="Admin" asp-controller="Clinic" asp-action="Index" class="text-decoration-none d-block h-100">
+                            <div class="p-3 rounded-4 h-100" style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.35);">
+                                <div class="small fw-semibold mb-1" style="color: var(--pp-ink-soft);">Aktif Klinikler</div>
+                                <div class="fs-2 fw-bold" style="color: var(--pp-cta-red); line-height: 1.1;">@totalClinics</div>
+                                <div class="small mt-1" style="color: var(--pp-ink-soft);">@totalPets Kayıtlı Hayvan</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Tıklanabilir Modül Sekmeleri -->
+                <div class="d-flex flex-wrap align-items-center gap-2 p-2 rounded-pill"
+                     style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.35); width: fit-content;">
+                    <a asp-area="Admin" asp-controller="Appointment" asp-action="Index"
+                       class="pp-pill-btn pp-pill-btn--sm py-2 px-3">
+                        <i class="bi bi-calendar2-check me-1"></i> Tüm Randevular (@totalAppointments)
+                    </a>
+                    <a asp-area="Admin" asp-controller="Veterinarian" asp-action="Index"
+                       class="pp-chip-badge lh-1 py-2 px-3 text-decoration-none"
+                       style="background-color: var(--pp-card-cream); border: none;">
+                        <i class="fa-solid fa-user-doctor"></i> Hekimler (@totalVeterinarians)
+                    </a>
+                    <a asp-area="Admin" asp-controller="Clinic" asp-action="Index"
+                       class="pp-chip-badge lh-1 py-2 px-3 text-decoration-none"
+                       style="background-color: var(--pp-card-cream); border: none;">
+                        <i class="fa-solid fa-hospital"></i> Klinikler (@totalClinics)
+                    </a>
+                    <a asp-area="Admin" asp-controller="Service" asp-action="Index"
+                       class="pp-chip-badge lh-1 py-2 px-3 text-decoration-none"
+                       style="background-color: var(--pp-card-cream); border: none;">
+                        <i class="fa-solid fa-heart-pulse"></i> Hizmetler (@totalServices)
+                    </a>
+                    <a asp-area="Admin" asp-controller="Specialization" asp-action="Index"
+                       class="pp-chip-badge lh-1 py-2 px-3 text-decoration-none"
+                       style="background-color: var(--pp-card-cream); border: none;">
+                        <i class="fa-solid fa-award"></i> Uzmanlıklar
+                    </a>
+                    @if (totalUsers > 0)
+                    {
+                        <a asp-area="Admin" asp-controller="User" asp-action="Index"
+                           class="pp-chip-badge lh-1 py-2 px-3 text-decoration-none"
+                           style="background-color: var(--pp-card-cream); border: none;">
+                            <i class="fa-solid fa-users"></i> Kullanıcılar (@totalUsers)
+                        </a>
+                    }
+                </div>
             </div>
-        </div>
-    </div>
-    <div class="col-md-3 mb-3">
-        <div class="card text-white bg-success">
-            <div class="card-body">
-                <h5 class="card-title">Veterinerler</h5>
-                <h2>@ViewBag.TotalVeterinarians</h2>
+
+            <!-- Alt İstatistik ve Son Kayıtlar -->
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="pp-why-card p-4 mb-4" style="background-color: var(--pp-card-cream);">
+                        <div class="row g-4 align-items-center">
+                            <div class="col-md-7">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h2 class="pp-why-card-title fs-5 mb-0">Hayvan Tür Dağılımı</h2>
+                                    <span class="pp-chip-badge lh-1 py-1" style="background-color: var(--pp-accent-yellow);">@totalPets Kayıt</span>
+                                </div>
+
+                                <div class="d-flex align-items-center gap-4">
+                                    <div class="position-relative flex-shrink-0" style="width: 116px; height: 116px;">
+                                        <svg width="116" height="116" viewBox="0 0 110 110" style="transform: rotate(-90deg);">
+                                            <circle cx="55" cy="55" r="42" fill="none" stroke="#E7CFC2" stroke-width="11" />
+                                            @if (catLen > 0)
+                                            {
+                                                <circle class="vet-ring-segment" cx="55" cy="55" r="42" fill="none"
+                                                        stroke="#8B2D1E" stroke-width="11"
+                                                        stroke-dasharray="@catLen.ToString("0.00", CultureInfo.InvariantCulture) @c.ToString("0.00", CultureInfo.InvariantCulture)"
+                                                        stroke-dashoffset="0"
+                                                        data-label="Kedi" data-pct="%@catPercent" style="cursor: pointer;" />
+                                            }
+                                            @if (dogLen > 0)
+                                            {
+                                                <circle class="vet-ring-segment" cx="55" cy="55" r="42" fill="none"
+                                                        stroke="#F7D85C" stroke-width="11"
+                                                        stroke-dasharray="@dogLen.ToString("0.00", CultureInfo.InvariantCulture) @c.ToString("0.00", CultureInfo.InvariantCulture)"
+                                                        stroke-dashoffset="@dogOffset.ToString("0.00", CultureInfo.InvariantCulture)"
+                                                        data-label="Köpek" data-pct="%@dogPercent" style="cursor: pointer;" />
+                                            }
+                                            @if (otherLen > 0)
+                                            {
+                                                <circle class="vet-ring-segment" cx="55" cy="55" r="42" fill="none"
+                                                        stroke="#5A281E" stroke-width="11"
+                                                        stroke-dasharray="@otherLen.ToString("0.00", CultureInfo.InvariantCulture) @c.ToString("0.00", CultureInfo.InvariantCulture)"
+                                                        stroke-dashoffset="@otherOffset.ToString("0.00", CultureInfo.InvariantCulture)"
+                                                        data-label="Diğer" data-pct="%@otherPercent" style="cursor: pointer;" />
+                                            }
+                                        </svg>
+                                        <div class="position-absolute top-50 start-50 translate-middle text-center">
+                                            <div id="petRingPct" class="fw-bold fs-5" style="color: var(--pp-cta-red); line-height: 1.1;">
+                                                @(catPercent >= dogPercent ? $"%{catPercent}" : $"%{dogPercent}")
+                                            </div>
+                                            <div id="petRingLabel" class="small fw-semibold" style="color: var(--pp-ink-soft); font-size: 0.7rem;">
+                                                @(catPercent >= dogPercent ? "Kedi" : "Köpek")
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex-grow-1">
+                                        <div class="mb-2">
+                                            <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                                <span><i class="fa-solid fa-cat me-1" style="color: var(--pp-cta-red);"></i> Kedi (@catCount)</span>
+                                                <span>%@catPercent</span>
+                                            </div>
+                                            <div class="progress rounded-pill" style="height: 7px; background-color: var(--pp-white);">
+                                                <div class="progress-bar rounded-pill" style="width: @catPercent%; background-color: var(--pp-cta-red);"></div>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-2">
+                                            <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                                <span><i class="fa-solid fa-dog me-1" style="color: var(--pp-ink);"></i> Köpek (@dogCount)</span>
+                                                <span>%@dogPercent</span>
+                                            </div>
+                                            <div class="progress rounded-pill" style="height: 7px; background-color: var(--pp-white);">
+                                                <div class="progress-bar rounded-pill" style="width: @dogPercent%; background-color: var(--pp-accent-yellow);"></div>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                                <span><i class="fa-solid fa-paw me-1" style="color: var(--pp-ink-soft);"></i> Diğer (@otherPetCount)</span>
+                                                <span>%@otherPercent</span>
+                                            </div>
+                                            <div class="progress rounded-pill" style="height: 7px; background-color: var(--pp-white);">
+                                                <div class="progress-bar rounded-pill" style="width: @otherPercent%; background-color: var(--pp-ink-soft);"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-5">
+                                <h2 class="pp-why-card-title fs-5 mb-3">Klinik Performansı</h2>
+                                <div class="d-flex align-items-center gap-3 p-3 rounded-4" style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.25);">
+                                    <div class="position-relative flex-shrink-0" style="width: 96px; height: 96px;">
+                                        <svg width="96" height="96" viewBox="0 0 110 110" style="transform: rotate(-90deg);">
+                                            <circle cx="55" cy="55" r="42" fill="none" stroke="#E7CFC2" stroke-width="11" />
+                                            @if (rateLen > 0)
+                                            {
+                                                <circle class="vet-ring-segment" cx="55" cy="55" r="42" fill="none"
+                                                        stroke="#8B2D1E" stroke-width="11" stroke-linecap="round"
+                                                        stroke-dasharray="@rateLen.ToString("0.00", CultureInfo.InvariantCulture) @c.ToString("0.00", CultureInfo.InvariantCulture)"
+                                                        stroke-dashoffset="0" />
+                                            }
+                                        </svg>
+                                        <div class="position-absolute top-50 start-50 translate-middle text-center">
+                                            <div class="fw-bold" style="color: var(--pp-cta-red); font-size: 1rem;">%@appointmentRate</div>
+                                            <div class="fw-semibold" style="color: var(--pp-ink-soft); font-size: 0.65rem;">Onay/Tamam</div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="small fw-semibold" style="color: var(--pp-ink-soft);">Toplam Ciro</div>
+                                        <div class="fs-4 fw-bold" style="color: var(--pp-cta-red);">
+                                            @totalRevenue.ToString("C", new CultureInfo("tr-TR"))
+                                        </div>
+                                        <div class="small fw-semibold" style="color: var(--pp-ink);">
+                                            @completedAppointments tamamlanan işlem
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Son Kayıtlı Hayvanlar -->
+                    @{
+                        var allPets = ViewBag.AllPets as List<Pet> ?? recentPets;
+                        var recentIds = recentPets.Select(p => p.Id).ToHashSet();
+                    }
+                    <div class="pp-why-card p-4" style="background-color: var(--pp-card-cream);">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <div>
+                                <h2 class="pp-why-card-title fs-5 mb-0">Son Kayıtlı Hayvanlar</h2>
+                                <div id="petSearchStatus" class="small opacity-75">
+                                    Son @recentPets.Count kayıt gösteriliyor (Toplam @allPets.Count kayıt)
+                                </div>
+                            </div>
+                            <input type="text" id="petQuickSearch" class="form-control"
+                                   style="max-width: 260px; background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.4); border-radius: 999px;"
+                                   placeholder="Tüm hayvan veya sahip ara..." />
+                        </div>
+
+                        @if (!allPets.Any())
+                        {
+                            <p class="pp-why-card-text text-center py-3 mb-0">Henüz kayıtlı hayvan bulunmuyor.</p>
+                        }
+                        else
+                        {
+                            <div class="d-flex flex-column gap-2" id="recentPetsList">
+                                @foreach (var pet in allPets)
+                                {
+                                    var isRecent = recentIds.Contains(pet.Id);
+                                    var searchText = $"{pet.Name} {pet.Species} {pet.Breed} {pet.Owner?.User?.FullName}".ToLowerInvariant();
+                                    var vaccinesSummary = (pet.VaccineRecords != null && pet.VaccineRecords.Any())
+                                        ? string.Join(" || ", pet.VaccineRecords
+                                            .OrderByDescending(v => v.AdministeredDate)
+                                            .Select(v => $"{v.VaccineName} ({v.AdministeredDate:dd.MM.yyyy}" +
+                                                         (v.NextDoseDate.HasValue ? $" · Sonraki: {v.NextDoseDate.Value:dd.MM.yyyy}" : "") + ")"))
+                                        : "";
+                                    var lastApp = pet.Appointments?
+                                        .OrderByDescending(a => a.StartDateTime)
+                                        .FirstOrDefault();
+                                    var lastAppSummary = lastApp != null
+                                        ? $"{(lastApp.Service?.Name ?? "Muayene")} · {TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(lastApp.StartDateTime, DateTimeKind.Utc), turkeyTimeZone):dd.MM.yyyy HH:mm} · Dr. {(lastApp.Veterinarian?.User?.FullName ?? "-")} ({lastApp.Status})"
+                                        : "Kayıtlı randevu bulunmuyor.";
+
+                                    <div class="p-3 rounded-4 pet-search-item"
+                                         data-search="@searchText"
+                                         data-recent="@(isRecent ? "1" : "0")"
+                                         style="@(isRecent ? "" : "display:none;") background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.25);">
+                                        <div class="row align-items-center g-2">
+                                            <div class="col-auto">
+                                                <span class="pp-testi-avatar" style="background-color: var(--pp-accent-yellow);">
+                                                    <i class="fa-solid fa-paw"></i>
+                                                </span>
+                                            </div>
+                                            <div class="col-6 col-sm-3">
+                                                <div class="small opacity-75">Ad &amp; Tür</div>
+                                                <div class="fw-bold small">@pet.Name <span class="fw-normal">(@pet.Species)</span></div>
+                                            </div>
+                                            <div class="col-6 col-sm-2">
+                                                <div class="small opacity-75">Irk</div>
+                                                <div class="small fw-semibold">@(string.IsNullOrEmpty(pet.Breed) ? "-" : pet.Breed)</div>
+                                            </div>
+                                            <div class="col-6 col-sm-3">
+                                                <div class="small opacity-75">Sahibi</div>
+                                                <div class="small fw-bold text-truncate">@(pet.Owner?.User?.FullName ?? "-")</div>
+                                            </div>
+                                            <div class="col-6 col-sm-auto ms-sm-auto text-end">
+                                                <button type="button"
+                                                        class="pp-chip-badge lh-1 py-2 px-3 pet-detail-btn"
+                                                        style="background-color: var(--pp-accent-yellow); cursor: pointer;"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#adminPetDetailModal"
+                                                        data-name="@pet.Name"
+                                                        data-species="@pet.Species"
+                                                        data-breed="@(string.IsNullOrEmpty(pet.Breed) ? "-" : pet.Breed)"
+                                                        data-birthdate="@(pet.BirthDate?.ToString("dd.MM.yyyy") ?? "-")"
+                                                        data-weight="@(pet.Weight.HasValue ? $"{pet.Weight.Value:0.##} kg" : "-")"
+                                                        data-owner="@(pet.Owner?.User?.FullName ?? "-")"
+                                                        data-vaccines="@vaccinesSummary"
+                                                        data-lastapp="@lastAppSummary">
+                                                    <i class="fa-solid fa-eye me-1"></i> Detay
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            <div id="petSearchEmpty" class="pp-why-card-text text-center py-3 mb-0" style="display:none;">
+                                Aramanızla eşleşen kayıtlı hayvan veya sahip bulunamadı.
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Sağ Kolon: Son Randevular -->
+                <div class="col-lg-4">
+                    <div class="pp-why-card p-4 h-100" style="background-color: var(--pp-card-cream);">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="pp-why-card-title fs-5 mb-0">Son Randevular</h2>
+                            <a asp-area="Admin" asp-controller="Appointment" asp-action="Index"
+                               class="pp-chip-badge lh-1 py-1 text-decoration-none"
+                               style="background-color: var(--pp-accent-yellow);">
+                                Tümü <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        @if (!recentAppointments.Any())
+                        {
+                            <p class="pp-why-card-text text-center py-4 mb-0">Henüz randevu kaydı bulunmuyor.</p>
+                        }
+                        else
+                        {
+                            <div class="d-flex flex-column gap-2">
+                                @foreach (var app in recentAppointments)
+                                {
+                                    var localDate = TimeZoneInfo.ConvertTimeFromUtc(
+                                        DateTime.SpecifyKind(app.StartDateTime, DateTimeKind.Utc), turkeyTimeZone);
+
+                                    <a asp-area="Admin" asp-controller="Appointment" asp-action="Details" asp-route-id="@app.Id"
+                                       class="p-3 rounded-4 text-decoration-none d-block"
+                                       style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.3); color: var(--pp-ink);">
+                                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                            <div class="fw-bold small" style="color: var(--pp-cta-red);">
+                                                @(app.Service?.Name ?? "Muayene")
+                                            </div>
+                                            @switch (app.Status)
+                                            {
+                                                case AppointmentStatus.Pending:
+                                                    <span class="pp-chip-badge lh-1 py-1" style="background-color: var(--pp-accent-yellow);">Bekliyor</span>
+                                                    break;
+                                                case AppointmentStatus.Approved:
+                                                    <span class="pp-chip-badge lh-1 py-1" style="background-color: var(--pp-card-cream);">Onaylandı</span>
+                                                    break;
+                                                case AppointmentStatus.Completed:
+                                                    <span class="pp-chip-badge lh-1 py-1" style="background-color: var(--pp-accent-yellow);">Tamamlandı</span>
+                                                    break;
+                                                case AppointmentStatus.Rejected:
+                                                    <span class="pp-chip-badge lh-1 py-1" style="background-color: var(--pp-cta-red); color: var(--pp-white);">Reddedildi</span>
+                                                    break;
+                                                default:
+                                                    <span class="pp-chip-badge lh-1 py-1" style="opacity: 0.75;">İptal</span>
+                                                    break;
+                                            }
+                                        </div>
+                                        <div class="small fw-semibold mb-2" style="color: var(--pp-ink-soft);">
+                                            @app.Pet?.Name &bull; Dr. @app.Veterinarian?.User?.FullName
+                                        </div>
+                                        <div class="d-flex align-items-center gap-3 small" style="color: var(--pp-ink-soft);">
+                                            <span><i class="bi bi-calendar3 me-1"></i>@localDate.ToString("dd.MM.yyyy")</span>
+                                            <span><i class="bi bi-clock me-1"></i>@localDate.ToString("HH:mm")</span>
+                                        </div>
+                                    </a>
+                                }
+                            </div>
+                        }
+
+                        <div class="mt-4 pt-3 d-flex flex-wrap gap-2" style="border-top: 1px solid rgba(139, 45, 30, 0.2);">
+                            <a asp-area="Admin" asp-controller="Clinic" asp-action="Index" class="pp-chip-badge lh-1 py-2 text-decoration-none" style="background-color: var(--pp-white);">Klinikler</a>
+                            <a asp-area="Admin" asp-controller="Specialization" asp-action="Index" class="pp-chip-badge lh-1 py-2 text-decoration-none" style="background-color: var(--pp-white);">Uzmanlıklar</a>
+                            <a asp-area="Admin" asp-controller="Service" asp-action="Index" class="pp-chip-badge lh-1 py-2 text-decoration-none" style="background-color: var(--pp-white);">Hizmetler</a>
+                        </div>
+                    </div>
+                </div>
             </div>
-        </div>
+        </section>
     </div>
-    <div class="col-md-3 mb-3">
-        <div class="card text-white bg-info">
-            <div class="card-body">
-                <h5 class="card-title">Hizmetler</h5>
-                <h2>@ViewBag.TotalServices</h2>
+</div>
+<!-- Hayvan Detay Modalı -->
+<div class="modal fade" id="adminPetDetailModal" tabindex="-1" aria-labelledby="adminPetDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content rounded-4" style="background-color: var(--pp-card-cream); border: 2px solid var(--pp-cta-red);">
+            <div class="modal-header" style="background-color: var(--pp-cta-red); color: var(--pp-white); border-bottom: none;">
+                <h5 class="modal-title fw-bold" id="adminPetDetailModalLabel">Hayvan Detayı</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
             </div>
-        </div>
-    </div>
-    <div class="col-md-3 mb-3">
-        <div class="card text-white bg-warning">
-            <div class="card-body">
-                <h5 class="card-title">Toplam Randevu</h5>
-                <h2>@ViewBag.TotalAppointments</h2>
+            <div class="modal-body p-4">
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-md-4">
+                        <div class="p-3 rounded-4 h-100" style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.25);">
+                            <div class="small opacity-75">Ad &amp; Tür</div>
+                            <div class="fw-bold" id="mdPetNameSpecies">-</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <div class="p-3 rounded-4 h-100" style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.25);">
+                            <div class="small opacity-75">Irk</div>
+                            <div class="fw-bold" id="mdPetBreed">-</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <div class="p-3 rounded-4 h-100" style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.25);">
+                            <div class="small opacity-75">Doğum / Kilo</div>
+                            <div class="fw-bold" id="mdPetBirthWeight">-</div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="p-3 rounded-4" style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.25);">
+                            <div class="small opacity-75">Hayvan Sahibi</div>
+                            <div class="fw-bold" id="mdPetOwner">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="small text-uppercase fw-bold mb-2" style="color: var(--pp-cta-red);">Aşı Geçmişi</div>
+                    <div id="mdPetVaccines" class="p-3 rounded-4 small" style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.25);">
+                        Kayıtlı aşı bulunmuyor.
+                    </div>
+                </div>
+
+                <div>
+                    <div class="small text-uppercase fw-bold mb-2" style="color: var(--pp-cta-red);">Son Randevu Bilgisi</div>
+                    <div id="mdPetLastApp" class="p-3 rounded-4 small fw-semibold" style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.25);">
+                        Kayıtlı randevu bulunmuyor.
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            requestAnimationFrame(function () {
+                var rings = document.querySelectorAll(".vet-animated-ring");
+                for (var i = 0; i < rings.length; i++) {
+                    var targetDash = rings[i].getAttribute("data-dash");
+                    if (targetDash) {
+                        rings[i].setAttribute("stroke-dasharray", targetDash);
+                    }
+                }
+            });
 
-<div class="row">
-    <div class="col-md-4 mb-3">
-        <div class="card border-warning">
-            <div class="card-body">
-                <h5 class="card-title text-warning">Bekleyen Randevular</h5>
-                <h2>@ViewBag.PendingAppointments</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4 mb-3">
-        <div class="card border-success">
-            <div class="card-body">
-                <h5 class="card-title text-success">Onaylanan Randevular</h5>
-                <h2>@ViewBag.ApprovedAppointments</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4 mb-3">
-        <div class="card border-primary">
-            <div class="card-body">
-                <h5 class="card-title text-primary">Tamamlanan Randevular</h5>
-                <h2>@ViewBag.CompletedAppointments</h2>
-            </div>
-        </div>
-    </div>
-</div>
+            var pctEl = document.getElementById("petRingPct");
+            var lblEl = document.getElementById("petRingLabel");
+            var segments = document.querySelectorAll(".vet-ring-segment[data-label]");
+            for (var j = 0; j < segments.length; j++) {
+                (function (seg) {
+                    seg.addEventListener("mouseenter", function () {
+                        if (pctEl && lblEl) {
+                            pctEl.textContent = seg.getAttribute("data-pct");
+                            lblEl.textContent = seg.getAttribute("data-label");
+                        }
+                    });
+                })(segments[j]);
+            }
 
-<div class="row">
-    <div class="col-md-4 mb-3">
-        <div class="card border-dark">
-            <div class="card-body">
-                <h5 class="card-title">Toplam Ciro</h5>
-                <h2>@ViewBag.TotalRevenue.ToString("C", new System.Globalization.CultureInfo("tr-TR"))</h2>
-                <small class="text-muted">Tamamlanan randevular</small>
-            </div>
-        </div>
-    </div>
-</div>
+            var searchInput = document.getElementById("petQuickSearch");
+            var searchItems = document.querySelectorAll(".pet-search-item");
+            var statusEl = document.getElementById("petSearchStatus");
+            var emptyEl = document.getElementById("petSearchEmpty");
+            var totalCount = searchItems.length;
 
-<div class="row mt-3">
-    <div class="col-12">
-        <h5>Hızlı Erişim</h5>
-        <a asp-area="Admin" asp-controller="Clinic" asp-action="Index"
-           class="btn btn-outline-primary me-2">Klinikler</a>
-        <a asp-area="Admin" asp-controller="Service" asp-action="Index"
-           class="btn btn-outline-success me-2">Hizmetler</a>
-        <a asp-area="Admin" asp-controller="Specialization" asp-action="Index"
-           class="btn btn-outline-info me-2">Uzmanlıklar</a>
-        <a asp-area="Admin" asp-controller="Veterinarian" asp-action="Index"
-           class="btn btn-outline-warning me-2">Veterinerler</a>
-        <a asp-area="Admin" asp-controller="Appointment" asp-action="Index"
-           class="btn btn-outline-danger me-2">Randevular</a>
-    </div>
-</div>
+            if (searchInput && totalCount > 0) {
+                var activeInput = searchInput;
+                activeInput.addEventListener("input", function () {
+                    var rawVal = "value" in activeInput ? String(activeInput.value || "") : "";
+                    var q = rawVal.trim().toLocaleLowerCase("tr-TR");
+                    var visibleCount = 0;
+
+                    for (var k = 0; k < searchItems.length; k++) {
+                        var item = searchItems[k];
+                        if (!(item instanceof HTMLElement)) continue;
+
+                        if (!q) {
+                            var showRecent = item.getAttribute("data-recent") === "1";
+                            item.style.display = showRecent ? "" : "none";
+                            if (showRecent) visibleCount++;
+                        } else {
+                            var text = (item.getAttribute("data-search") || "").toLocaleLowerCase("tr-TR");
+                            var matched = text.indexOf(q) !== -1;
+                            item.style.display = matched ? "" : "none";
+                            if (matched) visibleCount++;
+                        }
+                    }
+
+                    if (emptyEl instanceof HTMLElement) {
+                        emptyEl.style.display = visibleCount === 0 ? "" : "none";
+                    }
+
+                    if (statusEl) {
+                        if (!q) {
+                            statusEl.textContent = visibleCount + " son kayıt gösteriliyor (Toplam " + totalCount + " kayıt)";
+                        } else {
+                            statusEl.textContent = visibleCount + " eşleşen kayıt bulundu (Toplam " + totalCount + " kayıt)";
+                        }
+                    }
+                });
+            }
+
+            var modalEl = document.getElementById("adminPetDetailModal");
+            if (modalEl) {
+                modalEl.addEventListener("show.bs.modal", function (ev) {
+                    var related = "relatedTarget" in ev ? ev.relatedTarget : null;
+                    if (!(related instanceof HTMLElement)) return;
+
+                    var btn = related.closest(".pet-detail-btn");
+                    if (!(btn instanceof HTMLElement)) return;
+
+                    var name = btn.getAttribute("data-name") || "-";
+                    var species = btn.getAttribute("data-species") || "-";
+                    var breed = btn.getAttribute("data-breed") || "-";
+                    var birth = btn.getAttribute("data-birthdate") || "-";
+                    var weight = btn.getAttribute("data-weight") || "-";
+                    var owner = btn.getAttribute("data-owner") || "-";
+                    var vaccinesRaw = btn.getAttribute("data-vaccines") || "";
+                    var lastApp = btn.getAttribute("data-lastapp") || "Kayıtlı randevu bulunmuyor.";
+
+                    var titleEl = document.getElementById("adminPetDetailModalLabel");
+                    var nameSpeciesEl = document.getElementById("mdPetNameSpecies");
+                    var breedEl = document.getElementById("mdPetBreed");
+                    var birthWeightEl = document.getElementById("mdPetBirthWeight");
+                    var ownerEl = document.getElementById("mdPetOwner");
+                    var vaccinesEl = document.getElementById("mdPetVaccines");
+                    var lastAppEl = document.getElementById("mdPetLastApp");
+
+                    if (titleEl) titleEl.textContent = name + " — Detay";
+                    if (nameSpeciesEl) nameSpeciesEl.textContent = name + " (" + species + ")";
+                    if (breedEl) breedEl.textContent = breed;
+                    if (birthWeightEl) birthWeightEl.textContent = birth + " · " + weight;
+                    if (ownerEl) ownerEl.textContent = owner;
+                    if (lastAppEl) lastAppEl.textContent = lastApp;
+
+                    if (vaccinesEl) {
+                        if (!vaccinesRaw) {
+                            vaccinesEl.innerHTML = "Kayıtlı aşı bulunmuyor.";
+                        } else {
+                            var parts = vaccinesRaw.split(" || ");
+                            var htmlList = "";
+                            for (var m = 0; m < parts.length; m++) {
+                                htmlList += "<div class='py-1 border-bottom'>" + parts[m] + "</div>";
+                            }
+                            vaccinesEl.innerHTML = htmlList;
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+}

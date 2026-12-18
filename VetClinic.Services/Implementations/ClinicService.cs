@@ -4,6 +4,7 @@ using VetClinic.Services.Interfaces;
 
 namespace VetClinic.Services.Implementations;
 
+// Klinik kayıtlarını ve soft-delete (pasife alma) akışını yönetir.
 public class ClinicService : IClinicService
 {
     private readonly IUnitOfWork _unitOfWork;
@@ -38,6 +39,7 @@ public class ClinicService : IClinicService
         await _unitOfWork.SaveChangesAsync();
     }
 
+    // Kliniği fiziksel silmek yerine pasife alır.
     public async Task DeleteAsync(int id)
     {
         var clinic = await _unitOfWork.Clinics.GetByIdAsync(id)

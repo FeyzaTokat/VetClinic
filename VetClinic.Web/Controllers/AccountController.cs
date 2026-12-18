@@ -94,7 +94,13 @@ public class AccountController : Controller
             }
 
             // Member rolündeki kullanıcı.
-            return RedirectToAction("Index", "Home");
+            if (await _userManager.IsInRoleAsync(user, "Member"))
+            {
+                return RedirectToAction(
+                    "Index",
+                    "Pet",
+                    new { area = "Member" });
+            }
         }
 
         ModelState.AddModelError(

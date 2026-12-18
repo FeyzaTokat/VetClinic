@@ -2,53 +2,111 @@
 
 @{
     ViewData["Title"] = "Çalışma Saati Ekle";
+    ViewData["FullWidth"] = true;
     var veterinarian = ViewBag.Veterinarian as VetClinic.Core.Entities.Veterinarian;
 }
 
-<h2>@veterinarian?.User?.FullName — Çalışma Saati Ekle</h2>
-<hr />
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
 
-<div class="row">
-    <div class="col-md-5">
-        <form asp-action="Create" method="post">
-            <input asp-for="VeterinarianId" type="hidden" />
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<div class="pp-page-bg">
+    <div class="pp-sheet-wrap">
+        <section class="pp-panel pp-hero">
+            <partial name="~/Areas/Admin/Views/Shared/_AdminTopbar.cshtml" />
 
-            <div class="mb-3">
-                <label asp-for="DayOfWeek" class="form-label">Gün</label>
-                <select asp-for="DayOfWeek" class="form-select">
-                    <option value="1">Pazartesi</option>
-                    <option value="2">Salı</option>
-                    <option value="3">Çarşamba</option>
-                    <option value="4">Perşembe</option>
-                    <option value="5">Cuma</option>
-                    <option value="6">Cumartesi</option>
-                    <option value="0">Pazar</option>
-                </select>
-            </div>
-
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label asp-for="StartTime" class="form-label">Başlangıç Saati</label>
-                    <input asp-for="StartTime" class="form-control" type="time" />
-                    <span asp-validation-for="StartTime" class="text-danger small"></span>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label asp-for="EndTime" class="form-label">Bitiş Saati</label>
-                    <input asp-for="EndTime" class="form-control" type="time" />
-                    <span asp-validation-for="EndTime" class="text-danger small"></span>
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                <div>
+                    <span class="pp-chip-badge lh-1 py-2 mb-2" style="background-color: var(--pp-accent-yellow);">
+                        <span class="pp-chip-dot"></span>
+                        <span>MESAİ PLANI</span>
+                    </span>
+                    <h1 class="pp-why-heading text-start fs-1">ÇALIŞMA SAATİ EKLE</h1>
+                    <p class="pp-why-card-text mt-1">
+                        @(veterinarian?.User?.FullName ?? "Veteriner Hekim") için haftalık çalışma günü ve mesai saatlerini buradan tanımlayabilirsiniz.
+                    </p>
                 </div>
             </div>
 
-            <div class="mb-3 form-check">
-                <input asp-for="IsActive" class="form-check-input" />
-                <label asp-for="IsActive" class="form-check-label">Aktif</label>
-            </div>
+            <div class="row justify-content-center">
+                <div class="col-lg-6">
+                    <div class="pp-why-card p-0 overflow-hidden" style="background-color: var(--pp-card-cream); border: 2px solid var(--pp-cta-red);">
+                        <div class="d-flex align-items-center justify-content-between px-4 py-3"
+                             style="background-color: var(--pp-cta-red); color: var(--pp-white);">
+                            <span class="pp-why-card-title fs-5 mb-0" style="color: var(--pp-white);">@(veterinarian?.User?.FullName ?? "Çalışma Saati")</span>
+                            <span class="pp-chip-badge lh-1 py-2" style="background-color: var(--pp-accent-yellow);">
+                                <span class="pp-chip-dot"></span>
+                                <span>MESAİ PLANI</span>
+                            </span>
+                        </div>
 
-            <button type="submit" class="btn btn-success">Kaydet</button>
-            <a asp-action="Index" asp-route-veterinarianId="@Model.VeterinarianId"
-               class="btn btn-secondary">İptal</a>
-        </form>
+                        <div class="p-4 p-md-5">
+                            <form asp-action="Create" method="post">
+                                <input asp-for="VeterinarianId" type="hidden" />
+                                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                                <div class="mb-3">
+                                    <label asp-for="DayOfWeek" class="form-label small text-uppercase fw-bold"
+                                           style="color: var(--pp-cta-red); letter-spacing: 0.5px;">
+                                        Gün
+                                    </label>
+                                    <select asp-for="DayOfWeek" class="form-select"
+                                            style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.45); border-radius: 12px;">
+                                        <option value="1">Pazartesi</option>
+                                        <option value="2">Salı</option>
+                                        <option value="3">Çarşamba</option>
+                                        <option value="4">Perşembe</option>
+                                        <option value="5">Cuma</option>
+                                        <option value="6">Cumartesi</option>
+                                        <option value="0">Pazar</option>
+                                    </select>
+                                </div>
+
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label asp-for="StartTime" class="form-label small text-uppercase fw-bold"
+                                               style="color: var(--pp-cta-red); letter-spacing: 0.5px;">
+                                            Başlangıç Saati
+                                        </label>
+                                        <input asp-for="StartTime" class="form-control" type="time"
+                                               style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.45); border-radius: 12px;" />
+                                        <span asp-validation-for="StartTime" class="text-danger small"></span>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label asp-for="EndTime" class="form-label small text-uppercase fw-bold"
+                                               style="color: var(--pp-cta-red); letter-spacing: 0.5px;">
+                                            Bitiş Saati
+                                        </label>
+                                        <input asp-for="EndTime" class="form-control" type="time"
+                                               style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.45); border-radius: 12px;" />
+                                        <span asp-validation-for="EndTime" class="text-danger small"></span>
+                                    </div>
+                                </div>
+
+                                <div class="mt-3 form-check">
+                                    <input asp-for="IsActive" class="form-check-input" />
+                                    <label asp-for="IsActive" class="form-check-label small fw-bold">Aktif Mesai Günü</label>
+                                </div>
+
+                                <hr class="my-4" style="border-color: rgba(139, 45, 30, 0.25);" />
+
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="submit" class="pp-pill-btn pp-pill-btn--sm border-0 px-4 py-2">
+                                        <i class="bi bi-check-lg me-1"></i> Kaydet
+                                    </button>
+                                    <a asp-action="Index" asp-route-veterinarianId="@Model.VeterinarianId"
+                                       class="pp-chip-badge lh-1 py-2 text-decoration-none px-4"
+                                       style="background-color: var(--pp-accent-yellow);">
+                                        İptal
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
     </div>
 </div>
 

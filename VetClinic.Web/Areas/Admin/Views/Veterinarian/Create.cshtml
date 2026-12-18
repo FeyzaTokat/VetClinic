@@ -1,100 +1,169 @@
-﻿@model VetClinic.Web.Models.Veterinarian.CreateVeterinarianViewModel
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model VetClinic.Web.Models.Veterinarian.CreateVeterinarianViewModel
 
 @{
     ViewData["Title"] = "Yeni Veteriner";
+    ViewData["FullWidth"] = true;
 }
 
-<h2>Yeni Veteriner Ekle</h2>
-<hr />
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
 
-<div class="row">
-    <div class="col-md-6">
-        <form asp-action="Create" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<div class="pp-page-bg">
+    <div class="pp-sheet-wrap">
+        <section class="pp-panel pp-hero">
+            <partial name="~/Areas/Admin/Views/Shared/_AdminTopbar.cshtml" />
 
-            <h5>Kullanıcı Bilgileri</h5>
-
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label asp-for="FirstName" class="form-label"></label>
-                    <input asp-for="FirstName" class="form-control" />
-                    <span asp-validation-for="FirstName" class="text-danger small"></span>
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                <div>
+                    <span class="pp-chip-badge lh-1 py-2 mb-2" style="background-color: var(--pp-accent-yellow);">
+                        <span class="pp-chip-dot"></span>
+                        <span>HESAP &amp; KLİNİK BİLGİLERİ</span>
+                    </span>
+                    <h1 class="pp-why-heading text-start fs-1">YENİ VETERİNER EKLE</h1>
+                    <p class="pp-why-card-text mt-1">
+                        Yeni bir veteriner hekim hesabı oluşturarak bağlı olduğu kliniği, uzmanlık alanlarını ve hizmetlerini buradan tanımlayabilirsiniz.
+                    </p>
                 </div>
-                <div class="col-md-6 mb-3">
-                    <label asp-for="LastName" class="form-label"></label>
-                    <input asp-for="LastName" class="form-control" />
-                    <span asp-validation-for="LastName" class="text-danger small"></span>
-                </div>
             </div>
 
-            <div class="mb-3">
-                <label asp-for="Email" class="form-label"></label>
-                <input asp-for="Email" class="form-control" />
-                <span asp-validation-for="Email" class="text-danger small"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="Password" class="form-label"></label>
-                <input asp-for="Password" type="password" class="form-control" />
-                <span asp-validation-for="Password" class="text-danger small"></span>
-            </div>
-
-            <hr />
-            <h5>Veteriner Bilgileri</h5>
-
-            <div class="mb-3">
-                <label asp-for="ClinicId" class="form-label"></label>
-                <select asp-for="ClinicId" class="form-select"
-                        asp-items="@(new SelectList(ViewBag.Clinics, "Id", "Name"))">
-                    <option value="">-- Klinik Seçin --</option>
-                </select>
-                <span asp-validation-for="ClinicId" class="text-danger small"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="Bio" class="form-label"></label>
-                <textarea asp-for="Bio" class="form-control" rows="3"></textarea>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label">Uzmanlık Alanları</label>
-                <div class="d-flex flex-wrap gap-2">
-                    @foreach (var spec in ViewBag.Specializations as
-                        IEnumerable<VetClinic.Core.Entities.Specialization> ?? [])
-                    {
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox"
-                                   name="specializationIds" value="@spec.Id"
-                                   id="spec_@spec.Id" />
-                            <label class="form-check-label" for="spec_@spec.Id">
-                                @spec.Name
-                            </label>
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="pp-why-card p-0 overflow-hidden" style="background-color: var(--pp-card-cream); border: 2px solid var(--pp-cta-red);">
+                        <div class="d-flex align-items-center justify-content-between px-4 py-3"
+                             style="background-color: var(--pp-cta-red); color: var(--pp-white);">
+                            <span class="pp-why-card-title fs-5 mb-0" style="color: var(--pp-white);">Yeni Hekim Kaydı</span>
+                            <span class="pp-chip-badge lh-1 py-2" style="background-color: var(--pp-accent-yellow);">
+                                <span class="pp-chip-dot"></span>
+                                <span>HEKİM KAYDI</span>
+                            </span>
                         </div>
-                    }
-                </div>
-            </div>
 
-            <div class="mb-3">
-                <label class="form-label">Hizmetler</label>
-                <div class="d-flex flex-wrap gap-2">
-                    @foreach (var svc in ViewBag.Services as
-                        IEnumerable<VetClinic.Core.Entities.Service> ?? [])
-                    {
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox"
-                                   name="serviceIds" value="@svc.Id"
-                                   id="svc_@svc.Id" />
-                            <label class="form-check-label" for="svc_@svc.Id">
-                                @svc.Name
-                            </label>
+                        <div class="p-4 p-md-5">
+                            <form asp-action="Create" method="post">
+                                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                                <h2 class="pp-why-card-title fs-6 mb-3">Kullanıcı Bilgileri</h2>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label asp-for="FirstName" class="form-label small text-uppercase fw-bold"
+                                               style="color: var(--pp-cta-red); letter-spacing: 0.5px;"></label>
+                                        <input asp-for="FirstName" class="form-control"
+                                               style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.45); border-radius: 12px;" />
+                                        <span asp-validation-for="FirstName" class="text-danger small"></span>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label asp-for="LastName" class="form-label small text-uppercase fw-bold"
+                                               style="color: var(--pp-cta-red); letter-spacing: 0.5px;"></label>
+                                        <input asp-for="LastName" class="form-control"
+                                               style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.45); border-radius: 12px;" />
+                                        <span asp-validation-for="LastName" class="text-danger small"></span>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label asp-for="Email" class="form-label small text-uppercase fw-bold"
+                                               style="color: var(--pp-cta-red); letter-spacing: 0.5px;"></label>
+                                        <input asp-for="Email" class="form-control"
+                                               style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.45); border-radius: 12px;" />
+                                        <span asp-validation-for="Email" class="text-danger small"></span>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label asp-for="Password" class="form-label small text-uppercase fw-bold"
+                                               style="color: var(--pp-cta-red); letter-spacing: 0.5px;"></label>
+                                        <input asp-for="Password" type="password" class="form-control"
+                                               style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.45); border-radius: 12px;" />
+                                        <span asp-validation-for="Password" class="text-danger small"></span>
+                                    </div>
+                                </div>
+
+                                <hr class="my-4" style="border-color: rgba(139, 45, 30, 0.25);" />
+
+                                <h2 class="pp-why-card-title fs-6 mb-3">Veteriner Bilgileri</h2>
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label asp-for="ClinicId" class="form-label small text-uppercase fw-bold"
+                                               style="color: var(--pp-cta-red); letter-spacing: 0.5px;"></label>
+                                        <select asp-for="ClinicId" class="form-select"
+                                                style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.45); border-radius: 12px;"
+                                                asp-items="@(new SelectList(ViewBag.Clinics, "Id", "Name"))">
+                                            <option value="">-- Klinik Seçin --</option>
+                                        </select>
+                                        <span asp-validation-for="ClinicId" class="text-danger small"></span>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label asp-for="Bio" class="form-label small text-uppercase fw-bold"
+                                               style="color: var(--pp-cta-red); letter-spacing: 0.5px;"></label>
+                                        <textarea asp-for="Bio" class="form-control" rows="3"
+                                                  style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.45); border-radius: 12px;"></textarea>
+                                        <span asp-validation-for="Bio" class="text-danger small"></span>
+                                    </div>
+
+                                    <div class="col-12 mt-3">
+                                        <label class="form-label small text-uppercase fw-bold d-block mb-2"
+                                               style="color: var(--pp-cta-red); letter-spacing: 0.5px;">
+                                            Uzmanlık Alanları
+                                        </label>
+                                        <div class="d-flex flex-wrap gap-3 p-3 rounded-4"
+                                             style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.3);">
+                                            @foreach (var spec in ViewBag.Specializations as
+                                                IEnumerable<VetClinic.Core.Entities.Specialization> ?? [])
+                                            {
+                                                <div class="form-check mb-0">
+                                                    <input class="form-check-input" type="checkbox"
+                                                           name="specializationIds" value="@spec.Id"
+                                                           id="spec_@spec.Id" />
+                                                    <label class="form-check-label small fw-bold" for="spec_@spec.Id">
+                                                        @spec.Name
+                                                    </label>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 mt-3">
+                                        <label class="form-label small text-uppercase fw-bold d-block mb-2"
+                                               style="color: var(--pp-cta-red); letter-spacing: 0.5px;">
+                                            Hizmetler
+                                        </label>
+                                        <div class="d-flex flex-wrap gap-3 p-3 rounded-4"
+                                             style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.3);">
+                                            @foreach (var svc in ViewBag.Services as
+                                                IEnumerable<VetClinic.Core.Entities.Service> ?? [])
+                                            {
+                                                <div class="form-check mb-0">
+                                                    <input class="form-check-input" type="checkbox"
+                                                           name="serviceIds" value="@svc.Id"
+                                                           id="svc_@svc.Id" />
+                                                    <label class="form-check-label small fw-bold" for="svc_@svc.Id">
+                                                        @svc.Name
+                                                    </label>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <hr class="my-4" style="border-color: rgba(139, 45, 30, 0.25);" />
+
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="submit" class="pp-pill-btn pp-pill-btn--sm border-0 px-4 py-2">
+                                        <i class="bi bi-check-lg me-1"></i> Kaydet
+                                    </button>
+                                    <a asp-action="Index" class="pp-chip-badge lh-1 py-2 text-decoration-none px-4"
+                                       style="background-color: var(--pp-accent-yellow);">
+                                        İptal
+                                    </a>
+                                </div>
+                            </form>
                         </div>
-                    }
+                    </div>
                 </div>
             </div>
-
-            <button type="submit" class="btn btn-success">Kaydet</button>
-            <a asp-action="Index" class="btn btn-secondary">İptal</a>
-        </form>
+        </section>
     </div>
 </div>
 

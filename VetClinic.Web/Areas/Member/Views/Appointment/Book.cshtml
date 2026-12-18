@@ -1,0 +1,130 @@
+﻿@{
+    ViewData["Title"] = "Randevu Al";
+    ViewData["FullWidth"] = true;
+    var turkeyCulture = new System.Globalization.CultureInfo("tr-TR");
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
+
+<div class="pp-page-bg">
+    <div class="pp-sheet-wrap">
+        <section class="pp-panel pp-hero">
+            <partial name="_MemberTopbar" />
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                <div>
+                    <span class="pp-chip-badge mb-2">
+                        <span class="pp-chip-dot"></span>
+                        <span>YENİ RANDEVU TALEBİ</span>
+                    </span>
+                    <h1 class="pp-why-heading text-start fs-1">RANDEVU AL</h1>
+                    <p class="pp-why-card-text mt-1">
+                        Evcil dostunuz için hizmet, klinik, veteriner ve uygun tarih/saat seçerek randevu oluşturabilirsiniz.
+                    </p>
+                </div>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="pp-why-card pp-auth-card">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h2 class="pp-why-card-title fs-4 mb-0">Yeni Randevu Talebi</h2>
+                            <span class="pp-chip-badge">
+                                <span class="pp-chip-dot"></span>
+                                <span>RANDEVU BİLGİLERİ</span>
+                            </span>
+                        </div>
+
+                        <form asp-action="Book" method="post" id="bookingForm">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small text-uppercase fw-semibold">
+                                        Hayvanınız
+                                    </label>
+                                    <select name="petId" class="form-select form-control" required>
+                                        <option value="">-- Hayvan Seçin --</option>
+                                        @foreach (var pet in ViewBag.Pets as IEnumerable<VetClinic.Core.Entities.Pet> ?? [])
+                                        {
+                                            <option value="@pet.Id">@pet.Name (@pet.Species)</option>
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label small text-uppercase fw-semibold">
+                                        Hizmet
+                                    </label>
+                                    <select name="serviceId" id="serviceSelect" class="form-select form-control" required>
+                                        <option value="">-- Hizmet Seçin --</option>
+                                        @foreach (var service in ViewBag.Services as IEnumerable<VetClinic.Core.Entities.Service> ?? [])
+                                        {
+                                            <option value="@service.Id">
+                                                @($"{service.Name} ({service.DurationMinutes} dk - {service.Price.ToString("C", turkeyCulture)})")
+                                            </option>
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label small text-uppercase fw-semibold">
+                                        Klinik
+                                    </label>
+                                    <select name="clinicId" id="clinicSelect" class="form-select form-control" required>
+                                        <option value="">-- Klinik Seçin --</option>
+                                        @foreach (var clinic in ViewBag.Clinics as IEnumerable<VetClinic.Core.Entities.Clinic> ?? [])
+                                        {
+                                            <option value="@clinic.Id">@clinic.Name</option>
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label small text-uppercase fw-semibold">
+                                        Veteriner
+                                    </label>
+                                    <select name="veterinarianId" id="veterinarianSelect" class="form-select form-control" required>
+                                        <option value="">-- Önce klinik ve hizmet seçin --</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label small text-uppercase fw-semibold">
+                                        Tarih
+                                    </label>
+                                    <input type="date" id="dateInput" class="form-control"
+                                           min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label small text-uppercase fw-semibold">
+                                        Saat
+                                    </label>
+                                    <select name="startDateTime" id="slotSelect" class="form-select form-control" required>
+                                        <option value="">-- Önce tarih seçin --</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <hr class="my-4" />
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="submit" class="pp-pill-btn pp-pill-btn--sm border-0 px-4 py-2">
+                                    <i class="bi bi-check-lg me-1"></i> Randevu Al
+                                </button>
+                                <a asp-action="Index" class="pp-chip-badge text-decoration-none px-4 py-2">
+                                    İptal
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/book.js" asp-append-version="true"></script>
+}

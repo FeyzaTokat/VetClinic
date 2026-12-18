@@ -2,89 +2,140 @@
 
 @{
     ViewData["Title"] = "Randevular";
-
+    ViewData["FullWidth"] = true;
     var turkeyTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Turkey Standard Time");
+    var appointmentList = Model.ToList();
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>Tüm Randevular</h2>
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
+
+<div class="pp-page-bg">
+    <div class="pp-sheet-wrap">
+        <section class="pp-panel pp-hero">
+            <partial name="~/Areas/Admin/Views/Shared/_AdminTopbar.cshtml" />
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                <div>
+                    <span class="pp-chip-badge lh-1 py-2 mb-2" style="background-color: var(--pp-accent-yellow);">
+                        <span class="pp-chip-dot"></span>
+                        <span>RANDEVU YÖNETİMİ</span>
+                    </span>
+                    <h1 class="pp-why-heading text-start fs-1">TÜM RANDEVULAR</h1>
+                    <p class="pp-why-card-text mt-1">
+                        Sistemdeki tüm klinik randevularını, onay durumlarını ve iptal işlemlerini buradan yönetebilirsiniz.
+                    </p>
+                </div>
+            </div>
+
+            @if (!appointmentList.Any())
+            {
+                <div class="pp-why-card text-center py-5" style="border: 2px solid var(--pp-cta-red);">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                         style="width: 64px; height: 64px; background-color: var(--pp-accent-yellow); border: 1.5px solid var(--pp-cta-red);">
+                        <i class="bi bi-calendar2-check fs-3" style="color: var(--pp-cta-red);"></i>
+                    </div>
+                    <h2 class="pp-why-card-title fs-4">Henüz kayıtlı randevu bulunmuyor</h2>
+                    <p class="pp-why-card-text mb-0">
+                        Üyeler tarafından randevu oluşturulduğunda bu listede görüntülenecektir.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="pp-portal-table">
+                        <thead>
+                            <tr>
+                                <th>Hayvan</th>
+                                <th>Sahibi</th>
+                                <th>Veteriner</th>
+                                <th>Hizmet</th>
+                                <th>Tarih/Saat</th>
+                                <th>Fiyat</th>
+                                <th>Durum</th>
+                                <th class="text-end">İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var appointment in appointmentList)
+                            {
+                                <tr>
+                                    <td class="fw-bold">@appointment.Pet?.Name</td>
+                                    <td>@(appointment.Pet?.Owner?.User?.FullName ?? "-")</td>
+                                    <td>@appointment.Veterinarian?.User?.FullName</td>
+                                    <td>@appointment.Service?.Name</td>
+                                    <td>
+                                        @TimeZoneInfo.ConvertTimeFromUtc(
+                                            DateTime.SpecifyKind(appointment.StartDateTime, DateTimeKind.Utc),
+                                            turkeyTimeZone).ToString("dd.MM.yyyy HH:mm")
+                                    </td>
+                                    <td class="fw-semibold">
+                                        @appointment.Price.ToString("C",
+                                            new System.Globalization.CultureInfo("tr-TR"))
+                                    </td>
+                                    <td>
+                                        @switch (appointment.Status)
+                                        {
+                                            case VetClinic.Core.Enums.AppointmentStatus.Pending:
+                                                <span class="pp-chip-badge lh-1 py-2" style="background-color: var(--pp-accent-yellow);">Bekliyor</span>
+                                                break;
+                                            case VetClinic.Core.Enums.AppointmentStatus.Approved:
+                                                <span class="pp-chip-badge lh-1 py-2" style="background-color: var(--pp-card-cream);">Onaylandı</span>
+                                                break;
+                                            case VetClinic.Core.Enums.AppointmentStatus.Rejected:
+                                                <span class="pp-chip-badge lh-1 py-2" style="background-color: var(--pp-cta-red); color: var(--pp-white);">Reddedildi</span>
+                                                break;
+                                            case VetClinic.Core.Enums.AppointmentStatus.Completed:
+                                                <span class="pp-chip-badge lh-1 py-2" style="background-color: var(--pp-accent-yellow);">Tamamlandı</span>
+                                                break;
+                                            case VetClinic.Core.Enums.AppointmentStatus.Cancelled:
+                                                <span class="pp-chip-badge lh-1 py-2" style="opacity: 0.75;">İptal Edildi</span>
+                                                break;
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+                                            <a asp-action="Details" asp-route-id="@appointment.Id"
+                                               class="pp-chip-badge lh-1 py-2 text-decoration-none"
+                                               style="background-color: var(--pp-white);">
+                                                <i class="fa-solid fa-eye me-1" aria-hidden="true"></i> Detay
+                                            </a>
+
+                                            @if (appointment.Status == VetClinic.Core.Enums.AppointmentStatus.Pending)
+                                            {
+                                                <form asp-action="Approve" asp-route-id="@appointment.Id"
+                                                      method="post" class="d-inline">
+                                                    <button type="submit" class="pp-chip-badge lh-1 py-2 border-0"
+                                                            style="background-color: var(--pp-accent-yellow);">
+                                                        Onayla
+                                                    </button>
+                                                </form>
+                                                <form asp-action="Reject" asp-route-id="@appointment.Id"
+                                                      method="post" class="d-inline">
+                                                    <button type="submit" class="pp-pill-btn pp-pill-btn--sm border-0 py-1 px-3">Reddet</button>
+                                                </form>
+                                            }
+
+                                            @if (appointment.Status == VetClinic.Core.Enums.AppointmentStatus.Approved)
+                                            {
+                                                <form asp-action="Cancel" asp-route-id="@appointment.Id"
+                                                      method="post" class="d-inline">
+                                                    <button type="submit" class="pp-chip-badge lh-1 py-2 border-0"
+                                                            style="background-color: var(--pp-accent-yellow);">
+                                                        İptal
+                                                    </button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
 </div>
-
-<table class="table table-bordered table-hover">
-    <thead class="table-dark">
-        <tr>
-            <th>Hayvan</th>
-            <th>Sahibi</th>
-            <th>Veteriner</th>
-            <th>Hizmet</th>
-            <th>Tarih/Saat</th>
-            <th>Fiyat</th>
-            <th>Durum</th>
-            <th>İşlemler</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var appointment in Model)
-        {
-            <tr>
-                <td>@appointment.Pet?.Name</td>
-                <td>@appointment.Pet?.Owner?.User?.FullName</td>
-                <td>@appointment.Veterinarian?.User?.FullName</td>
-                <td>@appointment.Service?.Name</td>
-                <td>
-                    @TimeZoneInfo.ConvertTimeFromUtc(
-                        DateTime.SpecifyKind(appointment.StartDateTime, DateTimeKind.Utc),
-                        turkeyTimeZone).ToString("dd.MM.yyyy HH:mm")
-                </td>
-                <td>
-                    @appointment.Price.ToString("C",
-                        new System.Globalization.CultureInfo("tr-TR"))
-                </td>
-                <td>
-                    @switch (appointment.Status)
-                    {
-                        case VetClinic.Core.Enums.AppointmentStatus.Pending:
-                            <span class="badge bg-warning text-dark">Bekliyor</span>
-                            break;
-                        case VetClinic.Core.Enums.AppointmentStatus.Approved:
-                            <span class="badge bg-success">Onaylandı</span>
-                            break;
-                        case VetClinic.Core.Enums.AppointmentStatus.Rejected:
-                            <span class="badge bg-danger">Reddedildi</span>
-                            break;
-                        case VetClinic.Core.Enums.AppointmentStatus.Completed:
-                            <span class="badge bg-primary">Tamamlandı</span>
-                            break;
-                        case VetClinic.Core.Enums.AppointmentStatus.Cancelled:
-                            <span class="badge bg-secondary">İptal Edildi</span>
-                            break;
-                    }
-                </td>
-                <td>
-                    <a asp-action="Details" asp-route-id="@appointment.Id"
-                       class="btn btn-sm btn-info">Detay</a>
-
-                    @if (appointment.Status == VetClinic.Core.Enums.AppointmentStatus.Pending)
-                    {
-                        <form asp-action="Approve" asp-route-id="@appointment.Id"
-                              method="post" class="d-inline">
-                            <button type="submit" class="btn btn-sm btn-success">Onayla</button>
-                        </form>
-                        <form asp-action="Reject" asp-route-id="@appointment.Id"
-                              method="post" class="d-inline">
-                            <button type="submit" class="btn btn-sm btn-danger">Reddet</button>
-                        </form>
-                    }
-
-                    @if (appointment.Status == VetClinic.Core.Enums.AppointmentStatus.Approved)
-                    {
-                        <form asp-action="Cancel" asp-route-id="@appointment.Id"
-                              method="post" class="d-inline">
-                            <button type="submit" class="btn btn-sm btn-warning">İptal</button>
-                        </form>
-                    }
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>

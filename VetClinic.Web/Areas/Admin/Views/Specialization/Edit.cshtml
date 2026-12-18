@@ -2,31 +2,80 @@
 
 @{
     ViewData["Title"] = "Uzmanlık Düzenle";
+    ViewData["FullWidth"] = true;
 }
 
-<h2>Uzmanlık Alanı Düzenle</h2>
-<hr />
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
 
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit" method="post">
-            <input asp-for="Id" type="hidden" />
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<div class="pp-page-bg">
+    <div class="pp-sheet-wrap">
+        <section class="pp-panel pp-hero">
+            <partial name="~/Areas/Admin/Views/Shared/_AdminTopbar.cshtml" />
 
-            <div class="mb-3">
-                <label asp-for="Name" class="form-label">Uzmanlık Adı</label>
-                <input asp-for="Name" class="form-control" />
-                <span asp-validation-for="Name" class="text-danger small"></span>
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                <div>
+                    <span class="pp-chip-badge lh-1 py-2 mb-2" style="background-color: var(--pp-accent-yellow);">
+                        <span class="pp-chip-dot"></span>
+                        <span>UZMANLIK BİLGİSİ</span>
+                    </span>
+                    <h1 class="pp-why-heading text-start fs-1">UZMANLIK DÜZENLE</h1>
+                    <p class="pp-why-card-text mt-1">
+                        Uzmanlık branşının adını ve aktiflik durumunu buradan güncelleyebilirsiniz.
+                    </p>
+                </div>
             </div>
 
-            <div class="mb-3 form-check">
-                <input asp-for="IsActive" class="form-check-input" />
-                <label asp-for="IsActive" class="form-check-label">Aktif</label>
-            </div>
+            <div class="row justify-content-center">
+                <div class="col-lg-6">
+                    <div class="pp-why-card p-0 overflow-hidden" style="background-color: var(--pp-card-cream); border: 2px solid var(--pp-cta-red);">
+                        <div class="d-flex align-items-center justify-content-between px-4 py-3"
+                             style="background-color: var(--pp-cta-red); color: var(--pp-white);">
+                            <span class="pp-why-card-title fs-5 mb-0" style="color: var(--pp-white);">@Model.Name</span>
+                            <span class="pp-chip-badge lh-1 py-2" style="background-color: var(--pp-accent-yellow);">
+                                <span class="pp-chip-dot"></span>
+                                <span>UZMANLIK BİLGİSİ</span>
+                            </span>
+                        </div>
 
-            <button type="submit" class="btn btn-warning">Güncelle</button>
-            <a asp-action="Index" class="btn btn-secondary">İptal</a>
-        </form>
+                        <div class="p-4 p-md-5">
+                            <form asp-action="Edit" method="post">
+                                <input asp-for="Id" type="hidden" />
+                                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Name" class="form-label small text-uppercase fw-bold"
+                                           style="color: var(--pp-cta-red); letter-spacing: 0.5px;">
+                                        Uzmanlık Adı
+                                    </label>
+                                    <input asp-for="Name" class="form-control"
+                                           style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.45); border-radius: 12px;" />
+                                    <span asp-validation-for="Name" class="text-danger small"></span>
+                                </div>
+
+                                <div class="mb-3 form-check">
+                                    <input asp-for="IsActive" class="form-check-input" />
+                                    <label asp-for="IsActive" class="form-check-label small fw-bold">Aktif Uzmanlık</label>
+                                </div>
+
+                                <hr class="my-4" style="border-color: rgba(139, 45, 30, 0.25);" />
+
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="submit" class="pp-pill-btn pp-pill-btn--sm border-0 px-4 py-2">
+                                        <i class="bi bi-check-lg me-1"></i> Güncelle
+                                    </button>
+                                    <a asp-action="Index" class="pp-chip-badge lh-1 py-2 text-decoration-none px-4"
+                                       style="background-color: var(--pp-accent-yellow);">
+                                        İptal
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
     </div>
 </div>
 

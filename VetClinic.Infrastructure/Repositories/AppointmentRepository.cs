@@ -65,13 +65,20 @@ public class AppointmentRepository : IAppointmentRepository
     public async Task<Appointment?> GetByIdAsync(int id)
         => await _context.Appointments.FindAsync(id);
 
+
     public async Task<Appointment?> GetWithDetailsAsync(int id)
         => await _context.Appointments
-            .Include(a => a.Pet).ThenInclude(p => p.Owner).ThenInclude(o => o.User)
-            .Include(a => a.Veterinarian).ThenInclude(v => v.User)
+            .Include(a => a.Pet)
+                .ThenInclude(p => p.Owner)
+                    .ThenInclude(o => o.User)
+            .Include(a => a.Pet)
+                .ThenInclude(p => p.VaccineRecords)
+            .Include(a => a.Veterinarian)
+                .ThenInclude(v => v.User)
             .Include(a => a.Service)
             .Include(a => a.Clinic)
             .FirstOrDefaultAsync(a => a.Id == id);
+
 
     public async Task<bool> HasOverlappingAppointmentAsync(
         int veterinarianId,

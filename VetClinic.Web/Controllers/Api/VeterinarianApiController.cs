@@ -50,6 +50,7 @@ public class VeterinarianApiController : ControllerBase
     }
 
     // GET: /api/veterinarians/available?serviceId={serviceId}&date={date}
+    // Aktif veterinerleri ve seçilen hizmet/tarih için müsait slotları listeler.
     [HttpGet("available")]
     public async Task<IActionResult> GetAvailable(
         [FromQuery] int serviceId,
@@ -61,17 +62,13 @@ public class VeterinarianApiController : ControllerBase
         if (date < DateOnly.FromDateTime(DateTime.Today))
             return BadRequest("Geçmiş bir tarih seçilemez.");
 
-        var veterinarians = await _veterinarianService.GetAllActiveAsync();
+        // Hizmeti tek sorguda filtreleyerek döngü içi GetByVeterinarianIdAsync (N+1) çağrısını kaldırır.
+        var veterinarians = await _veterinarianService.GetAllActiveByServiceIdAsync(serviceId);
         var result = new List<AvailableVeterinarianDto>();
 
         foreach (var vet in veterinarians)
         {
-            var services = await _serviceService
-                .GetByVeterinarianIdAsync(vet.Id);
-
-            if (!services.Any(s => s.Id == serviceId))
-                continue;
-
+            // DbContext thread-safe olmadığı için slot hesaplaması sıralı kalır.
             var slots = await _appointmentService
                 .GetAvailableSlotsAsync(vet.Id, serviceId, date);
 

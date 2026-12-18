@@ -2,67 +2,141 @@
 
 @{
     ViewData["Title"] = "Veteriner Detayı";
+    ViewData["FullWidth"] = true;
 }
 
-<h2>Veteriner Detayı</h2>
-<hr />
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
 
-<dl class="row">
-    <dt class="col-sm-3">Ad Soyad</dt>
-    <dd class="col-sm-9">@Model.User?.FullName</dd>
+<div class="pp-page-bg">
+    <div class="pp-sheet-wrap">
+        <section class="pp-panel pp-hero">
+            <partial name="~/Areas/Admin/Views/Shared/_AdminTopbar.cshtml" />
 
-    <dt class="col-sm-3">E-posta</dt>
-    <dd class="col-sm-9">@Model.User?.Email</dd>
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                <div>
+                    <span class="pp-chip-badge lh-1 py-2 mb-2" style="background-color: var(--pp-accent-yellow);">
+                        <span class="pp-chip-dot"></span>
+                        <span>HEKİM KAYDI</span>
+                    </span>
+                    <h1 class="pp-why-heading text-start fs-1">VETERİNER DETAYI</h1>
+                    <p class="pp-why-card-text mt-1">
+                        Veteriner hekimin klinik bilgisini, uzmanlık branşlarını ve sunduğu aktif hizmetleri buradan inceleyebilirsiniz.
+                    </p>
+                </div>
+            </div>
 
-    <dt class="col-sm-3">Klinik</dt>
-    <dd class="col-sm-9">@Model.Clinic?.Name</dd>
+            <div class="pp-why-card p-0 overflow-hidden" style="background-color: var(--pp-card-cream); border: 2px solid var(--pp-cta-red);">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-4 py-3"
+                     style="background-color: var(--pp-cta-red); color: var(--pp-white);">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <span class="pp-why-card-title fs-4 mb-0" style="color: var(--pp-white);">@(Model.User?.FullName ?? "-")</span>
+                        @if (!string.IsNullOrEmpty(Model.Clinic?.Name))
+                        {
+                            <span class="pp-chip-badge lh-1 py-2" style="background-color: var(--pp-accent-yellow);">
+                                <span class="pp-chip-dot"></span>
+                                <span>@Model.Clinic.Name</span>
+                            </span>
+                        }
+                    </div>
+                    <div>
+                        @if (Model.IsActive)
+                        {
+                            <span class="pp-chip-badge lh-1 py-2" style="background-color: var(--pp-accent-yellow);">Aktif</span>
+                        }
+                        else
+                        {
+                            <span class="pp-chip-badge lh-1 py-2" style="background-color: var(--pp-card-cream);">Pasif</span>
+                        }
+                    </div>
+                </div>
 
-    <dt class="col-sm-3">Biyografi</dt>
-    <dd class="col-sm-9">@Model.Bio</dd>
+                <div class="p-4 p-md-5">
+                    <div class="row g-3">
+                        <div class="col-sm-6 col-md-4">
+                            <div class="p-3 rounded-4 h-100" style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.35);">
+                                <div class="small text-uppercase fw-bold mb-1" style="color: var(--pp-cta-red);">Ad Soyad</div>
+                                <div class="fw-bold" style="color: var(--pp-ink);">@(Model.User?.FullName ?? "-")</div>
+                            </div>
+                        </div>
 
-    <dt class="col-sm-3">Uzmanlıklar</dt>
-    <dd class="col-sm-9">
-        @if (Model.VeterinarianSpecializations?.Any() == true)
-        {
-            @string.Join(", ", Model.VeterinarianSpecializations
-                .Select(vs => vs.Specialization?.Name))
-        }
-        else
-        {
-            <span class="text-muted">Tanımlanmamış</span>
-        }
-    </dd>
+                        <div class="col-sm-6 col-md-4">
+                            <div class="p-3 rounded-4 h-100" style="background-color: var(--pp-panel-bg); border: 1.5px solid rgba(139, 45, 30, 0.4);">
+                                <div class="small text-uppercase fw-bold mb-1" style="color: var(--pp-cta-red);">E-posta</div>
+                                <div class="fw-bold" style="color: var(--pp-ink);">@(Model.User?.Email ?? "-")</div>
+                            </div>
+                        </div>
 
-    <dt class="col-sm-3">Hizmetler</dt>
-    <dd class="col-sm-9">
-        @if (Model.VeterinarianServices?.Any() == true)
-        {
-            @string.Join(", ", Model.VeterinarianServices
-                .Where(vs => vs.IsActive)
-                .Select(vs => vs.Service?.Name))
-        }
-        else
-        {
-            <span class="text-muted">Tanımlanmamış</span>
-        }
-    </dd>
+                        <div class="col-sm-6 col-md-4">
+                            <div class="p-3 rounded-4 h-100" style="background-color: var(--pp-accent-yellow); border: 1.5px solid var(--pp-cta-red);">
+                                <div class="small text-uppercase fw-bold mb-1" style="color: var(--pp-ink-soft);">Klinik</div>
+                                <div class="fw-bold" style="color: var(--pp-cta-red);">@(Model.Clinic?.Name ?? "-")</div>
+                            </div>
+                        </div>
 
-    <dt class="col-sm-3">Durum</dt>
-    <dd class="col-sm-9">
-        @if (Model.IsActive)
-        {
-            <span class="badge bg-success">Aktif</span>
-        }
-        else
-        {
-            <span class="badge bg-secondary">Pasif</span>
-        }
-    </dd>
-</dl>
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-4 h-100" style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.35);">
+                                <div class="small text-uppercase fw-bold mb-1" style="color: var(--pp-cta-red);">Uzmanlıklar</div>
+                                <div class="fw-bold" style="color: var(--pp-ink);">
+                                    @if (Model.VeterinarianSpecializations?.Any() == true)
+                                    {
+                                        @string.Join(", ", Model.VeterinarianSpecializations
+                                            .Select(vs => vs.Specialization?.Name))
+                                    }
+                                    else
+                                    {
+                                        <span class="opacity-75">Tanımlanmamış</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
 
-<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Düzenle</a>
-<a asp-area="Admin" asp-controller="WorkingHours" asp-action="Index"
-   asp-route-veterinarianId="@Model.Id" class="btn btn-secondary">
-    Çalışma Saatleri
-</a>
-<a asp-action="Index" class="btn btn-secondary">Geri Dön</a>
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-4 h-100" style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.35);">
+                                <div class="small text-uppercase fw-bold mb-1" style="color: var(--pp-cta-red);">Hizmetler</div>
+                                <div class="fw-bold" style="color: var(--pp-ink);">
+                                    @if (Model.VeterinarianServices?.Any() == true)
+                                    {
+                                        @string.Join(", ", Model.VeterinarianServices
+                                            .Where(vs => vs.IsActive)
+                                            .Select(vs => vs.Service?.Name))
+                                    }
+                                    else
+                                    {
+                                        <span class="opacity-75">Tanımlanmamış</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="p-3 rounded-4" style="background-color: var(--pp-white); border: 1.5px solid rgba(139, 45, 30, 0.35);">
+                                <div class="small text-uppercase fw-bold mb-1" style="color: var(--pp-cta-red);">Biyografi</div>
+                                <div class="fw-bold" style="color: var(--pp-ink); white-space: pre-line;">@(string.IsNullOrEmpty(Model.Bio) ? "-" : Model.Bio)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" style="border-color: rgba(139, 45, 30, 0.25);" />
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="pp-chip-badge lh-1 py-2 text-decoration-none px-4"
+                           style="background-color: var(--pp-accent-yellow);">
+                            <i class="fa-solid fa-pen me-1" aria-hidden="true"></i> Düzenle
+                        </a>
+                        <a asp-area="Admin" asp-controller="WorkingHours" asp-action="Index"
+                           asp-route-veterinarianId="@Model.Id" class="pp-chip-badge lh-1 py-2 text-decoration-none px-4"
+                           style="background-color: var(--pp-white);">
+                            <i class="bi bi-clock me-1"></i> Çalışma Saatleri
+                        </a>
+                        <a asp-action="Index" class="pp-chip-badge lh-1 py-2 text-decoration-none px-4"
+                           style="background-color: var(--pp-panel-bg);">
+                            Listeye Dön
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>

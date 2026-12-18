@@ -2,46 +2,103 @@
 
 @{
     ViewData["Title"] = "Uzmanlık Alanları";
+    ViewData["FullWidth"] = true;
+    var specList = Model.ToList();
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>Uzmanlık Alanları</h2>
-    <a asp-action="Create" class="btn btn-success">+ Yeni Uzmanlık</a>
-</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
 
-<table class="table table-bordered table-hover">
-    <thead class="table-dark">
-        <tr>
-            <th>Ad</th>
-            <th>Durum</th>
-            <th>İşlemler</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var specialization in Model)
-        {
-            <tr>
-                <td>@specialization.Name</td>
-                <td>
-                    @if (specialization.IsActive)
-                    {
-                        <span class="badge bg-success">Aktif</span>
-                    }
-                    else
-                    {
-                        <span class="badge bg-secondary">Pasif</span>
-                    }
-                </td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@specialization.Id"
-                       class="btn btn-sm btn-warning">Düzenle</a>
-                    <form asp-action="Delete" asp-route-id="@specialization.Id"
-                          method="post" class="d-inline"
-                          onsubmit="return confirm('Pasife almak istediğinize emin misiniz?')">
-                        <button type="submit" class="btn btn-sm btn-danger">Pasife Al</button>
-                    </form>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+<div class="pp-page-bg">
+    <div class="pp-sheet-wrap">
+        <section class="pp-panel pp-hero">
+            <partial name="~/Areas/Admin/Views/Shared/_AdminTopbar.cshtml" />
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                <div>
+                    <span class="pp-chip-badge lh-1 py-2 mb-2" style="background-color: var(--pp-accent-yellow);">
+                        <span class="pp-chip-dot"></span>
+                        <span>BRANŞ YÖNETİMİ</span>
+                    </span>
+                    <h1 class="pp-why-heading text-start fs-1">UZMANLIK ALANLARI</h1>
+                    <p class="pp-why-card-text mt-1">
+                        Veteriner hekimlerin branşlarını ve uzmanlık kategorilerini buradan yönetebilirsiniz.
+                    </p>
+                </div>
+
+                <a asp-action="Create" class="pp-pill-btn pp-pill-btn--sm px-4 py-2">
+                    <i class="bi bi-plus-lg me-1"></i> YENİ UZMANLIK EKLE
+                </a>
+            </div>
+
+            @if (!specList.Any())
+            {
+                <div class="pp-why-card text-center py-5" style="border: 2px solid var(--pp-cta-red);">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                         style="width: 64px; height: 64px; background-color: var(--pp-accent-yellow); border: 1.5px solid var(--pp-cta-red);">
+                        <i class="bi bi-award fs-3" style="color: var(--pp-cta-red);"></i>
+                    </div>
+                    <h2 class="pp-why-card-title fs-4">Henüz kayıtlı uzmanlık alanı bulunmuyor</h2>
+                    <p class="pp-why-card-text mb-4">
+                        Hekimlere branş atayabilmek için ilk uzmanlık alanını sisteme ekleyin.
+                    </p>
+                    <a asp-action="Create" class="pp-pill-btn pp-pill-btn--sm px-4 py-2">
+                        <i class="bi bi-plus-lg me-1"></i> YENİ UZMANLIK EKLE
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="pp-portal-table">
+                        <thead>
+                            <tr>
+                                <th>Ad</th>
+                                <th>Durum</th>
+                                <th class="text-end">İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var specialization in specList)
+                            {
+                                <tr>
+                                    <td class="fw-bold">@specialization.Name</td>
+                                    <td>
+                                        @if (specialization.IsActive)
+                                        {
+                                            <span class="pp-chip-badge lh-1 py-2" style="background-color: var(--pp-accent-yellow);">Aktif</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="pp-chip-badge lh-1 py-2" style="opacity: 0.75;">Pasif</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+                                            <a asp-action="Details" asp-route-id="@specialization.Id"
+                                               class="pp-chip-badge lh-1 py-2 text-decoration-none"
+                                               style="background-color: var(--pp-white);">
+                                                <i class="fa-solid fa-eye me-1" aria-hidden="true"></i> Detay
+                                            </a>
+                                            <a asp-action="Edit" asp-route-id="@specialization.Id"
+                                               class="pp-chip-badge lh-1 py-2 text-decoration-none"
+                                               style="background-color: var(--pp-accent-yellow);">
+                                                <i class="fa-solid fa-pen me-1" aria-hidden="true"></i> Düzenle
+                                            </a>
+                                            <form asp-action="Delete" asp-route-id="@specialization.Id"
+                                                  method="post" class="d-inline"
+                                                  onsubmit="return confirm('Pasife almak istediğinize emin misiniz?')">
+                                                <button type="submit" class="pp-pill-btn pp-pill-btn--sm border-0 py-1 px-3">Pasife Al</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+</div>

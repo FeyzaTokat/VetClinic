@@ -1,0 +1,52 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var isIndexPage = string.Equals(currentAction, "Index", StringComparison.OrdinalIgnoreCase);
+
+    var backController = ViewData["BackController"]?.ToString() ?? currentController;
+    var backAction = ViewData["BackAction"]?.ToString() ?? "Index";
+    var backRouteId = ViewData["BackRouteId"]?.ToString();
+    var backText = ViewData["BackText"]?.ToString() ?? "GERİ DÖN";
+}
+
+<header class="pp-topbar">
+    <a class="pp-brand" asp-area="" asp-controller="Home" asp-action="Index">
+        <img src="~/images/logo-paw.png" alt="The Paw Paw Logo" class="pp-brand-logo" />
+        <span class="pp-brand-text" style="color: var(--pp-cta-red);">THE PAW PAW</span>
+    </a>
+
+    <nav class="pp-nav" aria-label="Üye Portalı Menüsü">
+        <a asp-area="Member" asp-controller="Pet" asp-action="Index"
+           class="pp-nav-link @(currentController == "Pet" || currentController == "VaccineRecord" ? "text-decoration-underline" : "")"
+           style="color: var(--pp-cta-red);">
+            Hayvanlarım
+        </a>
+        <a asp-area="Member" asp-controller="Appointment" asp-action="Index"
+           class="pp-nav-link @(currentController == "Appointment" ? "text-decoration-underline" : "")"
+           style="color: var(--pp-cta-red);">
+            Randevularım
+        </a>
+    </nav>
+
+    @if (isIndexPage && (currentController == "Pet" || currentController == "Appointment"))
+    {
+        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+            <button type="submit" class="pp-pill-btn pp-pill-btn--sm border-0">
+                <i class="bi bi-box-arrow-right me-1"></i> ÇIKIŞ YAP
+            </button>
+        </form>
+    }
+    else if (currentController == "VaccineRecord" && !string.IsNullOrEmpty(backRouteId))
+    {
+        <a asp-area="Member" asp-controller="@backController" asp-action="@backAction" asp-route-petId="@backRouteId"
+           class="pp-pill-btn pp-pill-btn--sm">
+            <i class="bi bi-arrow-left me-1"></i> @backText
+        </a>
+    }
+    else
+    {
+        <a asp-area="Member" asp-controller="@backController" asp-action="@backAction" class="pp-pill-btn pp-pill-btn--sm">
+            <i class="bi bi-arrow-left me-1"></i> @backText
+        </a>
+    }
+</header>

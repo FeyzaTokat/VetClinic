@@ -12,5 +12,8 @@ public interface IVeterinarianService
     Task<Veterinarian?> GetWithDetailsAsync(int id);
     Task<Veterinarian> CreateAsync(Veterinarian veterinarian, IEnumerable<int> specializationIds, IEnumerable<int> serviceIds);
     Task UpdateAsync(Veterinarian veterinarian, IEnumerable<int> specializationIds, IEnumerable<int> serviceIds);
+
+    // Hizmet bazlı aktif veteriner listesini dış katmanlara açar.
+    Task<IEnumerable<Veterinarian>> GetAllActiveByServiceIdAsync(int serviceId);
     Task DeleteAsync(int id);
 }

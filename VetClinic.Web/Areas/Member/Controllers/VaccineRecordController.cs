@@ -3,8 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 using VetClinic.Core.Entities;
 using VetClinic.Services.Interfaces;
 
-namespace VetClinic.Web.Controllers;
+namespace VetClinic.Web.Areas.Member.Controllers;
 
+[Area("Member")]
 [Authorize(Roles = "Member")]
 public class VaccineRecordController : Controller
 {
@@ -26,7 +27,7 @@ public class VaccineRecordController : Controller
         User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
         ?? string.Empty;
 
-    // GET: /VaccineRecord/Index/{petId}
+    // GET: /Member/VaccineRecord/Index/{petId}
     public async Task<IActionResult> Index(int petId)
     {
         var pet = await _petService.GetByIdAsync(petId);
@@ -48,7 +49,7 @@ public class VaccineRecordController : Controller
         return View(vaccines);
     }
 
-    // GET: /VaccineRecord/Create/{petId}
+    // GET: /Member/VaccineRecord/Create/{petId}
     public async Task<IActionResult> Create(int petId)
     {
         var pet = await _petService.GetByIdAsync(petId);
@@ -73,11 +74,13 @@ public class VaccineRecordController : Controller
         });
     }
 
-    // POST: /VaccineRecord/Create
+    // POST: /Member/VaccineRecord/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(VaccineRecord vaccineRecord)
     {
+        ModelState.Remove("Pet");
+
         if (!ModelState.IsValid)
         {
             var pet = await _petService.GetByIdAsync(vaccineRecord.PetId);
@@ -100,7 +103,7 @@ public class VaccineRecordController : Controller
         }
     }
 
-    // GET: /VaccineRecord/Edit/{id}
+    // GET: /Member/VaccineRecord/Edit/{id}
     public async Task<IActionResult> Edit(int id)
     {
         var record = await _vaccineRecordService.GetByIdAsync(id, UserId);
@@ -114,13 +117,15 @@ public class VaccineRecordController : Controller
         return View(record);
     }
 
-    // POST: /VaccineRecord/Edit/{id}
+    // POST: /Member/VaccineRecord/Edit/{id}
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, VaccineRecord vaccineRecord)
     {
         if (id != vaccineRecord.Id)
             return BadRequest();
+
+        ModelState.Remove("Pet");
 
         if (!ModelState.IsValid)
         {

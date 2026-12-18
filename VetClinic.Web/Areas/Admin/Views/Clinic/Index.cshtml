@@ -2,52 +2,103 @@
 
 @{
     ViewData["Title"] = "Klinikler";
+    ViewData["FullWidth"] = true;
+    var clinicList = Model.ToList();
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>Klinikler</h2>
-    <a asp-action="Create" class="btn btn-success">+ Yeni Klinik</a>
-</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
 
-<table class="table table-bordered table-hover">
-    <thead class="table-dark">
-        <tr>
-            <th>Ad</th>
-            <th>Adres</th>
-            <th>Telefon</th>
-            <th>Durum</th>
-            <th>İşlemler</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var clinic in Model)
-        {
-            <tr>
-                <td>@clinic.Name</td>
-                <td>@clinic.Address</td>
-                <td>@clinic.Phone</td>
-                <td>
-                    @if (clinic.IsActive)
-                    {
-                        <span class="badge bg-success">Aktif</span>
-                    }
-                    else
-                    {
-                        <span class="badge bg-secondary">Pasif</span>
-                    }
-                </td>
-                <td>
-                    <a asp-action="Details" asp-route-id="@clinic.Id"
-                       class="btn btn-sm btn-info">Detay</a>
-                    <a asp-action="Edit" asp-route-id="@clinic.Id"
-                       class="btn btn-sm btn-warning">Düzenle</a>
-                    <form asp-action="Delete" asp-route-id="@clinic.Id"
-                          method="post" class="d-inline"
-                          onsubmit="return confirm('Pasife almak istediğinize emin misiniz?')">
-                        <button type="submit" class="btn btn-sm btn-danger">Pasife Al</button>
-                    </form>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+<div class="pp-page-bg">
+    <div class="pp-sheet-wrap">
+        <section class="pp-panel pp-hero">
+            <partial name="~/Areas/Admin/Views/Shared/_AdminTopbar.cshtml" />
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                <div>
+                    <span class="pp-chip-badge lh-1 py-2 mb-2" style="background-color: var(--pp-accent-yellow);">
+                        <span class="pp-chip-dot"></span>
+                        <span>ŞUBE YÖNETİMİ</span>
+                    </span>
+                    <h1 class="pp-why-heading text-start fs-1">KLİNİKLER</h1>
+                    <p class="pp-why-card-text mt-1">
+                        Sistemde kayıtlı veteriner klinik şubelerini, iletişim bilgilerini ve aktiflik durumlarını buradan yönetebilirsiniz.
+                    </p>
+                </div>
+            </div>
+
+            @if (!clinicList.Any())
+            {
+                <div class="pp-why-card text-center py-5" style="border: 2px solid var(--pp-cta-red);">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                         style="width: 64px; height: 64px; background-color: var(--pp-accent-yellow); border: 1.5px solid var(--pp-cta-red);">
+                        <i class="bi bi-building fs-3" style="color: var(--pp-cta-red);"></i>
+                    </div>
+                    <h2 class="pp-why-card-title fs-4">Henüz kayıtlı klinik bulunmuyor</h2>
+                    <p class="pp-why-card-text mb-4">
+                        Hizmet vermeye başlamak için ilk klinik şubenizi sisteme ekleyin.
+                    </p>
+                    <a asp-action="Create" class="pp-pill-btn pp-pill-btn--sm px-4 py-2">
+                        <i class="bi bi-plus-lg me-1"></i> YENİ KLİNİK EKLE
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="pp-portal-table">
+                        <thead>
+                            <tr>
+                                <th>Ad</th>
+                                <th>Adres</th>
+                                <th>Telefon</th>
+                                <th>Durum</th>
+                                <th class="text-end">İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var clinic in clinicList)
+                            {
+                                <tr>
+                                    <td class="fw-bold">@clinic.Name</td>
+                                    <td>@clinic.Address</td>
+                                    <td>@clinic.Phone</td>
+                                    <td>
+                                        @if (clinic.IsActive)
+                                        {
+                                            <span class="pp-chip-badge lh-1 py-2" style="background-color: var(--pp-accent-yellow);">Aktif</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="pp-chip-badge lh-1 py-2" style="opacity: 0.75;">Pasif</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+                                            <a asp-action="Details" asp-route-id="@clinic.Id"
+                                               class="pp-chip-badge lh-1 py-2 text-decoration-none"
+                                               style="background-color: var(--pp-white);">
+                                                <i class="fa-solid fa-eye me-1" aria-hidden="true"></i> Detay
+                                            </a>
+                                            <a asp-action="Edit" asp-route-id="@clinic.Id"
+                                               class="pp-chip-badge lh-1 py-2 text-decoration-none"
+                                               style="background-color: var(--pp-accent-yellow);">
+                                                <i class="fa-solid fa-pen me-1" aria-hidden="true"></i> Düzenle
+                                            </a>
+                                            <form asp-action="Delete" asp-route-id="@clinic.Id"
+                                                  method="post" class="d-inline"
+                                                  onsubmit="return confirm('Pasife almak istediğinize emin misiniz?')">
+                                                <button type="submit" class="pp-pill-btn pp-pill-btn--sm border-0 py-1 px-3">Pasife Al</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+</div>

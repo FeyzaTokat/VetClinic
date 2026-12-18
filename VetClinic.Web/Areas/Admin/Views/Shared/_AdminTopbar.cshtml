@@ -1,0 +1,47 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var isDashboard = currentController.Equals("Dashboard", StringComparison.OrdinalIgnoreCase);
+}
+
+<header class="pp-topbar">
+    <a class="pp-brand" asp-area="" asp-controller="Home" asp-action="Index">
+        <img src="~/images/logo-paw.png" alt="The Paw Paw Logo" class="pp-brand-logo" />
+        <span class="pp-brand-text" style="color: var(--pp-cta-red);">THE PAW PAW</span>
+    </a>
+
+    <nav class="pp-nav" aria-label="Yönetici Menüsü">
+        <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index"
+           class="pp-nav-link @(isDashboard ? "text-decoration-underline fw-bold" : "")"
+           style="color: var(--pp-cta-red);">Panel</a>
+        <a asp-area="Admin" asp-controller="Appointment" asp-action="Index"
+           class="pp-nav-link @(currentController.Equals("Appointment", StringComparison.OrdinalIgnoreCase) ? "text-decoration-underline fw-bold" : "")"
+           style="color: var(--pp-cta-red);">Randevular</a>
+        <a asp-area="Admin" asp-controller="Veterinarian" asp-action="Index"
+           class="pp-nav-link @(currentController.Equals("Veterinarian", StringComparison.OrdinalIgnoreCase) ? "text-decoration-underline fw-bold" : "")"
+           style="color: var(--pp-cta-red);">Hekimler</a>
+        <a asp-area="Admin" asp-controller="Clinic" asp-action="Index"
+           class="pp-nav-link @(currentController.Equals("Clinic", StringComparison.OrdinalIgnoreCase) ? "text-decoration-underline fw-bold" : "")"
+           style="color: var(--pp-cta-red);">Klinikler</a>
+        <a asp-area="Admin" asp-controller="Service" asp-action="Index"
+           class="pp-nav-link @(currentController.Equals("Service", StringComparison.OrdinalIgnoreCase) ? "text-decoration-underline fw-bold" : "")"
+           style="color: var(--pp-cta-red);">Hizmetler</a>
+        <a asp-area="Admin" asp-controller="Specialization" asp-action="Index"
+           class="pp-nav-link @(currentController.Equals("Specialization", StringComparison.OrdinalIgnoreCase) ? "text-decoration-underline fw-bold" : "")"
+           style="color: var(--pp-cta-red);">Uzmanlıklar</a>
+    </nav>
+
+    @if (isDashboard)
+    {
+        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+            <button type="submit" class="pp-pill-btn pp-pill-btn--sm border-0">
+                <i class="bi bi-box-arrow-right me-1"></i> ÇIKIŞ YAP
+            </button>
+        </form>
+    }
+    else
+    {
+        <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="pp-pill-btn pp-pill-btn--sm">
+            <i class="bi bi-arrow-left me-1"></i> PANELE DÖN
+        </a>
+    }
+</header>

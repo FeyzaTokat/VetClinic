@@ -1,16 +1,31 @@
 ﻿using VetClinic.Core.Entities;
+using VetClinic.Core.Enums;
 using VetClinic.Core.Interfaces;
 using VetClinic.Services.Interfaces;
 
 namespace VetClinic.Services.Implementations;
 
+// Veteriner çalışma saatlerini çakışma ve aktif randevu etkisine göre yönetir.
 public class WorkingHoursService : IWorkingHoursService
 {
     private readonly IUnitOfWork _unitOfWork;
+    private static readonly TimeZoneInfo TurkeyTimeZone = GetTurkeyTimeZone();
 
     public WorkingHoursService(IUnitOfWork unitOfWork)
     {
         _unitOfWork = unitOfWork;
+    }
+
+    private static TimeZoneInfo GetTurkeyTimeZone()
+    {
+        try
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById("Turkey Standard Time");
+        }
+        catch (TimeZoneNotFoundException)
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+        }
     }
 
     // Belirli bir veterinerin çalışma saatlerini getirir.
@@ -49,6 +64,7 @@ public class WorkingHoursService : IWorkingHoursService
         return workingHours;
     }
 
+    // Saat aralığını günceller; ileri tarihli aktif randevu etkileniyorsa engeller.
     public async Task UpdateAsync(WorkingHours workingHours)
     {
         // Güncelleme öncesinde saat aralığının geçerli olduğu doğrulanır.
@@ -75,6 +91,17 @@ public class WorkingHoursService : IWorkingHoursService
             throw new InvalidOperationException(
                 "Bu gün için çakışan bir çalışma saati zaten tanımlı.");
 
+        // İleri tarihli Pending / Approved randevular yeni saat aralığının dışında kalıyorsa uyar.
+        var affectedCount = await CountConflictingFutureAppointmentsAsync(
+            workingHours.VeterinarianId,
+            workingHours.DayOfWeek,
+            workingHours.StartTime,
+            workingHours.EndTime);
+
+        if (affectedCount > 0)
+            throw new InvalidOperationException(
+                $"Bu çalışma saati güncellemesi, ileri tarihte saat aralığı dışında kalan {affectedCount} adet aktif (Bekliyor/Onaylandı) randevuyu etkiliyor. Önce ilgili randevuları iptal edin veya reddedin.");
+
         // Yalnızca çalışma gün ve saatleri güncellenir.
         existingRecord.DayOfWeek = workingHours.DayOfWeek;
         existingRecord.StartTime = workingHours.StartTime;
@@ -89,9 +116,69 @@ public class WorkingHoursService : IWorkingHoursService
             ?? throw new InvalidOperationException(
                 $"Çalışma saati bulunamadı: {id}");
 
+        // Pasife alınacak saat aralığında ileri tarihli Pending / Approved randevu varsa uyar.
+        var affectedCount = await CountConflictingFutureAppointmentsAsync(
+            workingHours.VeterinarianId,
+            workingHours.DayOfWeek,
+            workingHours.StartTime,
+            workingHours.EndTime,
+            onlyOutsideRange: false);
+
+        if (affectedCount > 0)
+            throw new InvalidOperationException(
+                $"Bu çalışma saati pasife alınamaz; ilgili günde ileri tarihli {affectedCount} adet aktif (Bekliyor/Onaylandı) randevu bulunuyor. Önce ilgili randevuları iptal edin veya reddedin.");
+
         // Çalışma saati fiziksel olarak silinmez, pasife alınır.
         _unitOfWork.WorkingHours.Delete(workingHours);
 
         await _unitOfWork.SaveChangesAsync();
+    }
+
+    private async Task<int> CountConflictingFutureAppointmentsAsync(
+        int veterinarianId,
+        DayOfWeek dayOfWeek,
+        TimeOnly startTime,
+        TimeOnly endTime,
+        bool onlyOutsideRange = true)
+    {
+        var utcNow = DateTime.UtcNow;
+        var appointments = await _unitOfWork.Appointments
+            .GetByVeterinarianIdAsync(veterinarianId);
+
+        return appointments.Count(a =>
+            a.StartDateTime > utcNow &&
+            (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved) &&
+            IsAppointmentAffected(a, dayOfWeek, startTime, endTime, onlyOutsideRange));
+    }
+
+    private static bool IsAppointmentAffected(
+        Appointment appointment,
+        DayOfWeek dayOfWeek,
+        TimeOnly startTime,
+        TimeOnly endTime,
+        bool onlyOutsideRange)
+    {
+        var localStart = TimeZoneInfo.ConvertTimeFromUtc(
+            DateTime.SpecifyKind(appointment.StartDateTime, DateTimeKind.Utc),
+            TurkeyTimeZone);
+
+        if (localStart.DayOfWeek != dayOfWeek)
+            return false;
+
+        var duration = appointment.DurationMinutes > 0 ? appointment.DurationMinutes : 30;
+        var localEnd = localStart.AddMinutes(duration);
+
+        var appStart = TimeOnly.FromDateTime(localStart);
+        var appEnd = TimeOnly.FromDateTime(localEnd);
+
+        if (!onlyOutsideRange)
+            return true;
+
+        var isInsideRange =
+            localStart.Date == localEnd.Date &&
+            startTime <= appStart &&
+            endTime >= appEnd;
+
+        return !isInsideRange;
     }
 }

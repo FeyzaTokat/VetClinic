@@ -100,7 +100,7 @@ Sistem; Admin, Veterinarian ve Member olmak üzere üç farklı kullanıcı rol�
 | SQL Server | İlişkisel veritabanı |
 | ASP.NET Core Identity | Kimlik doğrulama ve rol yönetimi |
 | Bootstrap 5 | Duyarlı kullanıcı arayüzü |
-| Razor Views (.cshtml), HTML, CSS, JavaScript | Ön yüz geliştirme |
+| Razor Views (.cshtml), HTML, CSS, JavaScript | Frontend geliştirme |
 | Swagger / OpenAPI | REST API dokümantasyonu |
 | ModelContextProtocol.AspNetCore | MCP sunucusu |
 | JWT Bearer | MCP erişiminde token tabanlı kimlik doğrulama |
@@ -159,10 +159,12 @@ Veritabanı tabloları ve aralarındaki ilişkiler aşağıdaki ER diyagramında
 
 | Varlık | Açıklama |
 |---|---|
-| ApplicationUser | Sistemdeki kullanıcıların ortak kimlik bilgilerini tutar. |
+| ApplicationUser (AspNetUsers) | ASP.NET Core Identity tarafından yönetilen kullanıcı hesaplarının bilgilerini tutar. |
+| AspNetRoles | Sistemde tanımlı kullanıcı rollerini tutar. |
+| AspNetUserRoles | Kullanıcılarla roller arasındaki çoktan çoğa ilişkiyi kurar. |
 | Owner | Hayvan sahiplerine ait bilgileri tutar. |
 | Veterinarian | Veteriner bilgilerini ve klinik bağlantısını tutar. |
-| Clinic | Klinik bilgilerini, çalışma günlerini ve saatlerini tutar. |
+| Clinic | Klinik bilgilerini ve klinik bağlantılarını tutar. |
 | Pet | Hayvan sahiplerinin kayıtlı evcil hayvanlarını tutar. |
 | Appointment | Randevu bilgilerini, durumunu ve hizmet bilgilerini tutar. |
 | VaccineRecord | Evcil hayvanların aşı kayıtlarını tutar. |
@@ -174,6 +176,8 @@ Veritabanı tabloları ve aralarındaki ilişkiler aşağıdaki ER diyagramında
 
 ### Önemli İlişkiler
 
+- ASP.NET Core Identity kullanıcı hesapları `AspNetUsers` tablosunda tutulur. C# tarafındaki karşılığı `ApplicationUser` sınıfıdır.
+- Kullanıcılar ve roller arasındaki çoktan çoğa ilişki `AspNetUserRoles` üzerinden kurulur.
 - Bir ApplicationUser hesabı, Owner veya Veterinarian profiliyle ilişkilendirilebilir.
 - Bir Owner birden fazla Pet kaydına sahip olabilir.
 - Bir Pet için birden fazla Appointment ve VaccineRecord kaydı tutulabilir.
@@ -215,18 +219,15 @@ The Paw Paw uygulamasının kullanıcı arayüzü ve temel yönetim ekranlarınd
 ### Randevu Paneli
 
 <p align="center">
-  <img src="docs/screenshots/appointment.png"
-       alt="Randevu Paneli"
-       width="100%">
+  <img src="docs/screenshots/appointment.png" alt="Randevu Paneli" width="100%">
 </p>
 
 ### Veteriner Paneli
 
 <p align="center">
-  <img src="docs/screenshots/vet.png"
-       alt="Veteriner Paneli"
-       width="100%">
+  <img src="docs/screenshots/vet.png" alt="Veteriner Paneli" width="100%">
 </p>
+
 ---
 
 ## REST API
@@ -240,7 +241,9 @@ The Paw Paw, uygulama içerisindeki temel verilere REST API üzerinden erişim s
 | GET | `/api/veterinarians` | Sistemdeki aktif veterinerleri listeler. |
 | GET | `/api/veterinarians/available?serviceId={serviceId}&date={date}` | Belirtilen hizmet ve tarihe göre uygun veterinerleri ve randevu saatlerini getirir. |
 | GET | `/api/pets/{id}/vaccines` | Belirtilen hayvana ait aşı kayıtlarını listeler. |
-| GET | `/api/appointments/report?serviceId={serviceId}` | Hizmete göre randevu raporunu getirir. |
+| GET | `/api/appointments/report?serviceId={serviceId}` | Admin yetkisiyle hizmete göre randevu raporunu getirir. |
+
+**Not:** Uygun veteriner endpoint'inde `date` parametresi `yyyy-MM-dd` formatında gönderilmelidir. Randevu raporu endpoint'i yalnızca Admin rolüne sahip kullanıcılar tarafından erişilebilir.
 
 ### Veteriner Listesi
 
@@ -298,7 +301,7 @@ Belirtilen hayvana ait aşı kayıtlarını getirir.
 
 ### Randevu Raporu
 
-Belirtilen hizmete ait randevu raporunu getirir.
+Belirtilen hizmete ait randevu raporunu getirir. Bu endpoint yalnızca Admin rolüne sahip kullanıcılar tarafından kullanılabilir.
 
 **İstek:**
 
@@ -398,7 +401,14 @@ cd VetClinic
 
 ### Veritabanı Bağlantısı
 
-`VetClinic.Web` projesindeki `appsettings.json` dosyasında kendi SQL Server bağlantı ayarlarınızı yapılandırın.
+`VetClinic.Web` ve `VetClinic.MCP` projeleri aynı SQL Server LocalDB veritabanını (`VetClinicDb`) kullanmaktadır.
+
+Her iki projenin kendi `appsettings.json` dosyasında bulunan `ConnectionStrings` bölümündeki `DefaultConnection` değerini kendi veritabanı bağlantı ayarlarınıza göre yapılandırın.
+
+- `VetClinic.Web/appsettings.json`
+- `VetClinic.MCP/appsettings.json`
+
+**Not:** Her iki projede de aynı veritabanına bağlantı kurulmalıdır.
 
 ### JWT Anahtarının Yapılandırılması
 
@@ -452,7 +462,11 @@ npx @modelcontextprotocol/inspector@0.16.0
 
 Komut çalıştırıldığında MCP Inspector arayüzü tarayıcıda açılır. Arayüz üzerinden çalışan MCP sunucusuna bağlanarak MCP araçları test edilebilir.
 
+---
+
 ## Test Hesapları
+
+Projeyi farklı kullanıcı rolleriyle test etmek için aşağıdaki demo hesapları kullanılabilir.
 
 | Rol | E-posta | Şifre |
 |---|---|---|
